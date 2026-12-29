@@ -207,6 +207,14 @@ Published sheets can take a few minutes to refresh. To remove the section, set `
 
 ---
 
+## Privacy Policy and Terms
+
+The pages are `pages/privacy.html` and `pages/terms.html`, linked from every footer and reachable at `/#privacy` and `/#terms`.
+
+Update the privacy policy, and the date at the top, whenever the site starts collecting something new or loads from a new service (for example analytics or Razorpay). Update the terms if the way donations are collected or refunded changes.
+
+---
+
 ## Deploy Pipeline
 
 Push to `main` triggers `.github/workflows/deploy.yml`:
