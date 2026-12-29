@@ -6,6 +6,13 @@ const LEADERSHIP_DEPTS = ['Presidents', 'Secretaries'];
 
 function imageExists(src) { return src && src.trim().length > 0; }
 
+/* Photo failed to load: drop it and reveal the 🐾 placeholder that follows it. */
+function showAvatarFallback(img) {
+  const fallback = img.nextElementSibling;
+  img.remove();
+  if (fallback) fallback.style.display = '';
+}
+
 /* ═══════════════════════════════════════════════════════════════
    RENDER HELPERS — Cinema carousel + Core grid + Members wall
    ═══════════════════════════════════════════════════════════════ */
@@ -14,7 +21,7 @@ function cinemaAvatarHtml(meta, idx, hasImage) {
   const color = PASTEL_COLORS[idx % PASTEL_COLORS.length];
   if (hasImage) {
     return `<div class="cinema-avatar" style="--ph-color:${color};">
-      <img class="cinema-avatar-img" src="${esc(meta.image)}" alt="${esc(meta.name)}" loading="lazy" onerror="this.remove();this.parentNode.querySelector('.cinema-avatar-fallback').style.display=''">
+      <img class="cinema-avatar-img" src="${esc(meta.image)}" alt="${esc(meta.name)}" loading="lazy" onerror="showAvatarFallback(this)">
       <span class="cinema-avatar-fallback" style="display:none">🐾</span></div>`;
   }
   return `<div class="cinema-avatar" style="--ph-color:${color};"><span class="cinema-avatar-fallback">🐾</span></div>`;
@@ -24,7 +31,7 @@ function coreAvatarHtml(meta, idx, hasImage) {
   const color = PASTEL_COLORS[idx % PASTEL_COLORS.length];
   if (hasImage) {
     return `<div class="core-avatar" style="--ph-color:${color};">
-      <img class="core-avatar-img" src="${esc(meta.image)}" alt="${esc(meta.name)}" loading="lazy" onerror="this.remove();this.parentNode.querySelector('.core-avatar-fallback').style.display=''">
+      <img class="core-avatar-img" src="${esc(meta.image)}" alt="${esc(meta.name)}" loading="lazy" onerror="showAvatarFallback(this)">
       <span class="core-avatar-fallback" style="display:none">🐾</span></div>`;
   }
   return `<div class="core-avatar" style="--ph-color:${color};"><span class="core-avatar-fallback">🐾</span></div>`;
@@ -158,19 +165,21 @@ function openTeamPopup(name, role, batch, bio, images, spiritDog, source) {
   const stripEl = popupCard.querySelector('.team-popup-img-strip');
   let activeImageIndex = 0;
 
-  function setMain(src) {
-    avatarEl.innerHTML = `<img class="team-popup-avatar-img" src="${esc(src)}" alt="${esc(name)}"
-      onerror="this.remove();this.parentNode.innerHTML='<span class=\\'team-popup-emoji\\'>🐾</span>'">`;
-  }
-  if (images.length) {
-    activeImageIndex = 0; setMain(images[0]);
-    avatarEl.classList.add('team-popup-avatar--zoomable');
-    avatarEl.title = 'Click to enlarge';
-    avatarEl.onclick = () => { if (typeof openDeptLightbox === 'function') openDeptLightbox(images, activeImageIndex); };
-  } else {
+  function showPlaceholder() {
     avatarEl.innerHTML = '<span class="team-popup-emoji">🐾</span>';
     avatarEl.classList.remove('team-popup-avatar--zoomable'); avatarEl.title = ''; avatarEl.onclick = null;
   }
+  function setMain(src) {
+    avatarEl.innerHTML = `<img class="team-popup-avatar-img" src="${esc(src)}" alt="${esc(name)}">`;
+    avatarEl.classList.add('team-popup-avatar--zoomable');
+    avatarEl.title = 'Click to enlarge';
+    avatarEl.onclick = () => { if (typeof openDeptLightbox === 'function') openDeptLightbox(images, activeImageIndex); };
+    const img = avatarEl.firstElementChild;
+    /* isConnected: ignore a late error from a photo that has already been swapped out */
+    img.onerror = () => { if (img.isConnected) showPlaceholder(); };
+  }
+  if (images.length) setMain(images[0]);
+  else showPlaceholder();
   if (images.length > 1) {
     stripEl.classList.add('has-thumbs');
     stripEl.innerHTML = images.map((src, i) =>
