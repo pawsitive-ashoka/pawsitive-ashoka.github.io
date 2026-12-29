@@ -192,6 +192,7 @@ async function loadPage(name) {
   // Skip cache check in development mode
   if (!isDevelopment && _loaded[name]) {
     if (name === 'memoriam') loadMemorial();
+    if (name === 'donate') loadFundraiser();
     return;
   }
   
@@ -218,6 +219,7 @@ async function loadPage(name) {
     if (name === 'departments') setupDeptCards();
     if (name === 'gallery') renderMediaGrid();
     if (name === 'team') loadTeam();
+    if (name === 'donate') loadFundraiser();
   } catch (e) {
     container.innerHTML = `<div style="text-align:center;padding:4rem 2rem;font-family:'Caveat',cursive;font-size:1.3rem;color:var(--accent);">
       ⚠️ couldn't load this page right now. try refreshing.

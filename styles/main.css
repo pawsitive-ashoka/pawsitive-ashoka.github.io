@@ -728,6 +728,32 @@ nav::after {
 .donate-why .big-paw{font-size:3rem;flex-shrink:0;animation:pawBounce 2s ease-in-out infinite;}
 .donate-why h3{font-family:'Caveat',cursive;font-size:1.6rem;font-weight:700;margin-bottom:0.4rem;}
 .donate-why p{font-size:0.95rem;color:var(--ink-soft);line-height:1.7;}
+/* fundraiser progress + leaderboard (js/fundraiser.js) */
+.fund-card{background:var(--card);border:2.5px solid var(--border);border-radius:20px;padding:2rem 2.2rem;box-shadow:5px 5px 0 var(--sketch);margin-bottom:2.5rem;}
+.fund-card h2{font-family:'Caveat',cursive;font-size:2rem;font-weight:700;line-height:1.2;margin-bottom:0.8rem;overflow-wrap:anywhere;}
+.fund-sample{display:inline-block;font-size:0.82rem;color:var(--ink-soft);border:1.5px dashed var(--border);border-radius:8px;padding:0.15rem 0.6rem;margin-bottom:0.8rem;}
+.fund-figures{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0.8rem 2.2rem;margin-bottom:1rem;}
+.fund-raised{margin-right:auto;}
+.fund-figures strong{display:block;font-family:'Caveat',cursive;font-size:2rem;font-weight:700;line-height:1.1;}
+.fund-figures .fund-raised strong{font-size:3rem;color:var(--accent);line-height:1;}
+.fund-figures span{font-size:0.92rem;color:var(--ink-soft);}
+.fund-bar{height:22px;background:var(--bg2);border:2px solid var(--border);border-radius:12px;overflow:hidden;}
+.fund-bar-fill{height:100%;background:var(--accent3);}
+.fund-pct{font-size:0.92rem;color:var(--ink-soft);margin-top:0.5rem;}
+.fund-board{list-style:none;}
+.fund-row{display:flex;align-items:baseline;gap:0.8rem;padding:0.55rem 0;border-bottom:1.5px dashed var(--border);}
+.fund-row[hidden]{display:none;}
+.fund-row:last-child{border-bottom:none;}
+.fund-rank{flex:0 0 1.8rem;font-family:'Caveat',cursive;font-size:1.2rem;font-weight:700;color:var(--ink-soft);text-align:center;}
+.fund-name{flex:1;min-width:0;overflow-wrap:anywhere;}
+.fund-amount{font-variant-numeric:tabular-nums;white-space:nowrap;}
+.fund-row--top .fund-rank{font-size:1.6rem;color:var(--accent);}
+.fund-row--top .fund-name,.fund-row--top .fund-amount{font-weight:600;font-size:1.08rem;}
+.fund-more{font-family:'Caveat',cursive;font-size:1.1rem;font-weight:700;width:100%;margin-top:0.8rem;padding:0.5rem 1rem;background:var(--bg2);color:var(--ink);border:2px solid var(--border);border-radius:12px;cursor:pointer;}
+.fund-more:hover{border-color:var(--accent);color:var(--accent);}
+.fund-empty{color:var(--ink-soft);line-height:1.7;}
+.fund-error{text-align:center;color:var(--ink-soft);margin-bottom:2rem;}
+@media(max-width:480px){.fund-card{padding:1.4rem 1.2rem;margin-bottom:1.5rem;}.fund-figures .fund-raised{flex-basis:100%;}}
 .donate-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;}
 .donate-card{background:var(--card);border:2.5px solid var(--border);border-radius:20px;box-shadow:6px 6px 0 var(--sketch);overflow:hidden;transition:transform 0.2s;}
 .donate-card:hover{transform:rotate(0.3deg);}
