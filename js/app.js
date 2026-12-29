@@ -65,7 +65,7 @@ function unlockScroll() {
   setTimeout(() => document.body.classList.remove('scroll-unlocked'), 200);
 }
 
-const PAGES = ['home','about','dogs','memoriam','departments','team','gallery','donate','contact'];
+const PAGES = ['home','about','dogs','memoriam','departments','team','gallery','donate','contact','privacy','terms'];
 const DEPT_SLUGS = ['events','finance','ground','social'];
 const _loaded = {};
 let _currentDept = null;
@@ -241,6 +241,8 @@ async function showPage(name) {
   const activeBtn = document.getElementById('nav-' + name);
   if (activeBtn) activeBtn.classList.add('active');
   closeNav();
+  // Keep the URL in step so any page can be linked to, e.g. /#privacy
+  history.replaceState(null, '', name === 'home' ? location.pathname : '#' + name);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -300,7 +302,7 @@ async function showDeptDetail(slug) {
           </div>
           ${buildExtraSection(slug, d)}
         </div>
-        <footer>made with <span class="heart">❤️</span> by pawsitive · ashoka university · 🐾</footer>
+        <footer>made with <span class="heart">❤️</span> by pawsitive · ashoka university · 🐾<span class="footer-legal"><a href="#privacy" onclick="showPage('privacy');return false">privacy policy</a> <span class="footer-sep">·</span> <a href="#terms" onclick="showPage('terms');return false">terms and conditions</a></span></footer>
       </div>`;
 
   } catch (e) {
@@ -387,4 +389,10 @@ function toggleTheme() {
   html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
 }
 
-document.addEventListener('DOMContentLoaded', () => showPage('home'));
+/* Open the page named in the URL hash, or home */
+function showPageFromHash() {
+  const name = location.hash.slice(1);
+  showPage(PAGES.includes(name) ? name : 'home');
+}
+document.addEventListener('DOMContentLoaded', showPageFromHash);
+window.addEventListener('hashchange', showPageFromHash);
