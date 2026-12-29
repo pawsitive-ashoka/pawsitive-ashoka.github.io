@@ -168,6 +168,45 @@ Gallery images go directly in `public/gallery/`.
 
 ---
 
+## Fundraiser
+
+The donate page can show a progress bar and a volunteer leaderboard. The totals come from a Google Sheet, so finance can update them without touching the code. UPI payments are not detected automatically: someone has to log each one.
+
+With no sheet connected, the live site shows nothing and `npm run dev` shows the sample data in `public/fundraiser/sample.csv`.
+
+### Setting Up the Sheet
+
+1. Create a Google Sheet with two tabs, `Log` and `Public`.
+2. **`Log`** is private. Add one row per payment, with headers in row 1: `date`, `amount`, `volunteer`, `donor`.
+3. **`Public`** holds only what the site shows, in columns A and B:
+
+| A | B |
+|---|---|
+| `title` | Winter vaccination drive |
+| `goal` | 100000 |
+| `raised` | `=SUM(Log!B2:B)` |
+| `backers` | `=COUNTUNIQUE(Log!D2:D)` |
+| `ends` | 2027-02-28 |
+| `volunteer` | `amount` |
+| Volunteer name | `=SUMIF(Log!C:C, A7, Log!B:B)` |
+
+Add one row per volunteer below the `volunteer` row and copy the formula down. Names must be spelled the same way in both tabs.
+
+- Amounts can be `100000`, `1,00,000` or `₹1,00,000`, but not `1 lakh`.
+- Format the `ends` cell as plain text and write it as `YYYY-MM-DD`. Other formats are ignored.
+- `goal` and `raised` are required. `title`, `backers` and `ends` are optional.
+- Volunteers with a total of 0 are not listed.
+
+### Connecting It
+
+1. In the sheet, go to **File → Share → Publish to web**.
+2. Pick the **`Public`** tab and **Comma-separated values (.csv)**. Never pick "Entire Document": that would publish the donor log.
+3. Paste the link into `sheetCsvUrl` in `public/fundraiser/config.json`, then check it with `npm run dev` before pushing.
+
+Published sheets can take a few minutes to refresh. To remove the section, set `sheetCsvUrl` back to `""` and push.
+
+---
+
 ## Deploy Pipeline
 
 Push to `main` triggers `.github/workflows/deploy.yml`:
@@ -250,5 +289,7 @@ Delete their `.md` file and run `node .github/scripts/rebuild-manifests.js`.
 | `js/team.js` | All team rendering logic |
 | `styles/main.css` | All styles (search for `.cinema-`, `.core-`, `.team-`) |
 | `public/team/years.json` | Year registry |
+| `js/fundraiser.js` | Fundraiser progress and leaderboard |
+| `public/fundraiser/config.json` | Link to the fundraiser sheet |
 | `.github/scripts/rebuild-manifests.js` | Manifest rebuild script |
 | `.github/workflows/deploy.yml` | Deploy pipeline |
