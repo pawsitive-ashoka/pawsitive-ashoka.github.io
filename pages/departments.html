@@ -1,36 +1,32 @@
-<div class="page-header">
-  <h1>🗂️ our departments</h1>
-  <p>four verticals, one mission — every angle of animal care covered</p>
+<!-- Each team's colour and dog are repeated in DEPT_LOOK in js/app.js, for its own page -->
+<div class="departments">
+  <header class="top">
+    <h1>Departments</h1>
+    <p class="top-text">Four specialised teams that together make up a full ecosystem of care, from the ground to the gram. Each is essential. None of us work in silos.</p>
+  </header>
+  <a class="band sun" href="#ground" onclick="showDeptDetail('ground');return false">
+    <h2 class="big">On-Ground &amp; Feeding</h2>
+    <p>On the ground every day, feeding, monitoring, and responding to every animal in need.</p>
+    <span class="more">See what they do</span>
+    <img class="pup" src="public/home/tigger.webp" alt="" width="900" height="650">
+  </a>
+  <a class="band coral" href="#events" onclick="showDeptDetail('events');return false">
+    <h2 class="big">Events &amp; Logistics</h2>
+    <p>Turning ideas into action through events, campaigns, and collaborations.</p>
+    <span class="more">See what they do</span>
+    <img class="pup" src="public/home/grumpy.webp" alt="" width="900" height="883">
+  </a>
+  <a class="band blue" href="#finance" onclick="showDeptDetail('finance');return false">
+    <h2 class="big">Finance &amp; Outreach</h2>
+    <p>Managing resources and building partnerships that keep us running.</p>
+    <span class="more">See what they do</span>
+    <img class="pup" src="public/home/buzo.webp" alt="" width="592" height="900">
+  </a>
+  <a class="band night" href="#social" onclick="showDeptDetail('social');return false">
+    <i class="beam" aria-hidden="true"></i>
+    <h2 class="big">Social Media &amp; Marketing</h2>
+    <p>Amplifying our mission online and building an audience that truly shows up.</p>
+    <span class="more">See what they do</span>
+    <img class="pup" src="public/home/boop.webp" alt="" width="900" height="662">
+  </a>
 </div>
-<div class="dept-intro">Pawsitive runs four specialised teams that together make up a full ecosystem of care, from the ground to the gram.<br>each vertical is essential. none of us work in silos.</div>
-<div class="dept-grid dept-grid-row">
-  <div class="dept-card dept-card-link" onclick="showDeptDetail('ground')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')showDeptDetail('ground')">
-    <div class="dept-top"><div class="dept-num">VERTICAL 01</div><span class="dept-icon">🐾</span><h3>On-Ground & Feeding</h3></div>
-    <div class="dept-body">
-      <p>The heart of Pawsitive — on the ground every day, feeding, monitoring, and responding to every animal in need.</p>
-      <span class="dept-cta">learn more →</span>
-    </div>
-  </div>
-  <div class="dept-card dept-card-link" onclick="showDeptDetail('events')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')showDeptDetail('events')">
-    <div class="dept-top"><div class="dept-num">VERTICAL 02</div><span class="dept-icon">🎪</span><h3>Events & Logistics</h3></div>
-    <div class="dept-body">
-      <p>The creative engine — turning ideas into action through events, campaigns, and collaborations.</p>
-      <span class="dept-cta">learn more →</span>
-    </div>
-  </div>
-  <div class="dept-card dept-card-link" onclick="showDeptDetail('finance')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')showDeptDetail('finance')">
-    <div class="dept-top"><div class="dept-num">VERTICAL 03</div><span class="dept-icon">💼</span><h3>Finance & Outreach</h3></div>
-    <div class="dept-body">
-      <p>The backbone of sustainability — managing resources and building partnerships that keep us running.</p>
-      <span class="dept-cta">learn more →</span>
-    </div>
-  </div>
-  <div class="dept-card dept-card-link" onclick="showDeptDetail('social')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')showDeptDetail('social')">
-    <div class="dept-top"><div class="dept-num">VERTICAL 04</div><span class="dept-icon">📱</span><h3>Social Media & Marketing</h3></div>
-    <div class="dept-body">
-      <p>The voice of Pawsitive — amplifying our mission online and building an audience that truly shows up.</p>
-      <span class="dept-cta">learn more →</span>
-    </div>
-  </div>
-</div>
-<footer>made with <span class="heart">❤️</span> by pawsitive <span class="footer-sep">·</span> built by <a href="https://github.com/28nitin07" target="_blank" rel="noopener noreferrer" title="Nitin's GitHub">Nitin S</a> <span class="footer-sep">·</span> ashoka university <span class="footer-sep">·</span> 🐾</footer>

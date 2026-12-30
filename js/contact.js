@@ -47,7 +47,7 @@ async function submitForm(event) {
     return;
   }
 
-  const originalBtnText = submitBtn?.textContent ?? 'send it → 🐾';
+  const originalBtnText = submitBtn?.textContent ?? 'Send message';
   if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
 
   try {

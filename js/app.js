@@ -1,4 +1,4 @@
-/* ─── app.js ─── shared utilities + page navigation, page loading, theme ─── */
+/* ─── app.js ─── shared utilities + page navigation, menu bar, profiles ─── */
 
 /* ── Shared: frontmatter parser (used by dogs.js, team.js, memoriam.js) ── */
 function parseFrontmatter(raw) {
@@ -27,19 +27,94 @@ function esc(s) {
     .replace(/\n/g, ' ');
 }
 
-/* ── Shared: masonry card span (used by dogs.js and memoriam.js) ── */
-const CARD_GRID_ROW_UNIT = 4;
-function setCardSpan(card) {
-  const h = card.getBoundingClientRect().height;
-  if (!h) return;
-  const style = getComputedStyle(card);
-  const vMargin = parseFloat(style.marginTop) + parseFloat(style.marginBottom);
-  card.style.gridRowEnd = `span ${Math.ceil((h + vMargin) / CARD_GRID_ROW_UNIT)}`;
+/* ── Shared: text without its emoji ── */
+function plain(s) {
+  return (s || '').replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]/gu, '').trim();
+}
+
+/* ── Shared: "📍 Tapri · ♂ · 9 yrs · Black & White" → [['Where','Tapri'], …] for a dog's profile ── */
+function dogFacts(breed) {
+  return (breed || '').split('·').map(s => s.trim()).filter(Boolean).flatMap(s => {
+    if (s.includes('📍')) return [['Where', plain(s)]];
+    if (s.includes('♂')) return [['Sex', 'Male']];
+    if (s.includes('♀')) return [['Sex', 'Female']];
+    if (s === 'Unknown') return [];
+    if (/\d.*(yr|month)|< 1 month/.test(s)) return [['Age', s.replace('~', 'About ').replace(/\byr(s?)\b/, 'year$1')]];
+    return [['Coat', s]];
+  });
+}
+
+/* ── Shared: what to show when there is no photo ── */
+function initials(name) {
+  const letters = (name || '').split(/\s+/).map(w => w[0]).filter(Boolean);
+  return `<span class="initials" aria-hidden="true">${esc(letters.length > 1 ? letters[0] + letters.at(-1) : letters[0])}</span>`;
+}
+
+/* ── Shared: full-screen profile, used for dogs, memorials and the team ──
+   items: anything; describe(item) returns { name, photos, facts, text, tags, night }.
+   tags may be a string or a DOM node. Arrow keys and the buttons move between items. */
+function openProfile(items, at, describe) {
+  const opener = document.activeElement;
+  const box = document.createElement('dialog');
+  document.body.appendChild(box);
+
+  const show = i => {
+    at = (i + items.length) % items.length;
+    const { name, photos = [], facts = [], text = '', tags, night } = describe(items[at]);
+    box.className = 'profile' + (night ? ' night' : '');
+    box.setAttribute('aria-label', name);
+    box.innerHTML = `
+      <div class="profile-photo">${photos[0] ? `<img src="${esc(photos[0])}" alt="${esc(name)}">` : initials(name)}
+        ${photos.length > 1 ? `<div class="profile-thumbs">${photos.map((src, n) =>
+          `<button aria-label="Photo ${n + 1}" aria-pressed="${!n}"><img src="${esc(src)}" alt=""></button>`).join('')}</div>` : ''}
+      </div>
+      <div class="profile-side">
+        <div class="profile-bar">
+          ${items.length > 1 ? '<button data-step="-1">Previous</button><button data-step="1">Next</button>' : ''}
+          <button class="close">Close</button>
+        </div>
+        <div class="profile-text">
+          <h2 class="big">${esc(name)}</h2>
+          ${facts.length ? `<dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+          ${text.split(/\n\s*\n/).filter(s => s.trim()).map(s => `<p>${esc(s)}</p>`).join('')}
+          <div class="tags"></div>
+        </div>
+      </div>`;
+    if (tags) box.querySelector('.tags').append(tags); else box.querySelector('.tags').remove();
+    const img = box.querySelector('.profile-photo > img');
+    if (img) img.onerror = () => { img.onerror = () => { img.outerHTML = initials(name); }; _cldImgFallback(img); };
+    box.scrollTop = 0;
+  };
+
+  box.addEventListener('click', e => {
+    const step = e.target.closest('[data-step]'), thumb = e.target.closest('.profile-thumbs button');
+    if (e.target === box || e.target.closest('.close')) box.close();
+    else if (step) {
+      show(at + Number(step.dataset.step));
+      box.querySelector(`[data-step="${step.dataset.step}"]`).focus();
+    } else if (thumb) {
+      box.querySelector('.profile-photo > img').src = thumb.firstChild.src;
+      thumb.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === thumb));
+    }
+  });
+  box.addEventListener('keydown', e => {
+    if (items.length > 1 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) show(at + (e.key === 'ArrowRight' ? 1 : -1));
+  });
+  box.addEventListener('close', () => { box.remove(); unlockScroll(); opener?.focus?.({ preventScroll: true }); });
+
+  show(at);
+  lockScroll();
+  box.showModal();
+  box.querySelector('.close').focus({ focusVisible: false });
+  return box;
 }
 
 /* ── Cloudinary image fallback — falls back to local /public/... copy ── */
 function _cldImgError(img) {
   img.onerror = null; // prevent infinite loop
+  _cldImgFallback(img);
+}
+function _cldImgFallback(img) {
   const src = img.src;
   const m = src.match(/\/public\/.+/);
   if (m) { img.src = m[0]; return; }
@@ -65,8 +140,14 @@ function unlockScroll() {
   setTimeout(() => document.body.classList.remove('scroll-unlocked'), 200);
 }
 
-const PAGES = ['home','about','dogs','memoriam','departments','team','gallery','donate','contact'];
-const DEPT_SLUGS = ['events','finance','ground','social'];
+const PAGES = ['home','about','dogs','memoriam','departments','team','gallery','donate','contact','privacy','terms'];
+// Each department's colour and dog, as on pages/departments.html
+const DEPT_LOOK = {
+  ground:  { tone: 'sun',   dog: 'tigger', w: 900, h: 650 },
+  events:  { tone: 'coral', dog: 'grumpy', w: 900, h: 883 },
+  finance: { tone: 'blue',  dog: 'buzo',   w: 592, h: 900 },
+  social:  { tone: 'night', dog: 'boop',   w: 900, h: 662 }
+};
 const _loaded = {};
 let _currentDept = null;
 
@@ -98,90 +179,54 @@ function renderMd(text) {
   }).join('');
 }
 
-/** Build the HTML for a single entry card (with inline <template> for the modal) */
+/** Build the HTML for one highlight (with an inline <template> for the full write-up) */
 function buildEntryCard(entry) {
-  const photos  = entry.photos || [];
-  const photoList = photos.map(u => `'${u.replace(/'/g, "\\'")}'`).join(',');
-
-  const thumbHtml = entry.thumbnail
-    ? `<img src="${entry.thumbnail}" alt="${entry.title}" onerror="_cldImgError(this)">`
-    : '';
-
-  const photosHtml = photos.length
-    ? `<div class="dept-event-photos">
-        ${photos.map((url, i) => `<img class="dept-photo-img" src="${url}"
-          onclick="openDeptLightbox([${photoList}],${i})"
-          onerror="_cldImgError(this)">`).join('')}
-      </div>`
-    : '';
-
-  const amountHtml = entry.amountRaised
-    ? `<div class="dept-amount-raised">💰 Amount Raised: ${entry.amountRaised}</div>`
-    : '';
+  const photos = entry.photos || [];
+  const list = esc(JSON.stringify(photos));
+  const hasPhoto = entry.thumbnail && !entry.thumbnail.includes('/logo/');   // the logo stands in for "no photo"
 
   return `
-    <div class="dept-entry-card" onclick="openEntryModal(this)">
-      <div class="dept-entry-thumb">${thumbHtml}</div>
-      <div class="dept-entry-body">
-        <h3>${entry.title}</h3>
-        <p class="dept-entry-preview">${entry.preview || ''}</p>
-        <button class="dept-entry-btn"
-          onclick="event.stopPropagation();openEntryModal(this.closest('.dept-entry-card'))">view more →</button>
-      </div>
-      <template class="dept-entry-full">
-        <h3>${entry.title}</h3>
+    <button class="entry${hasPhoto ? '' : ' plain'}" onclick="openEntryModal(this)">
+      ${hasPhoto ? `<span class="entry-photo"><img src="${esc(entry.thumbnail)}" alt="" loading="lazy" onerror="_cldImgError(this)"></span>` : ''}
+      <span class="entry-title big">${entry.title}</span>
+      <span class="entry-text">${entry.preview || ''}</span>
+      <span class="link">Read more</span>
+      <template>
+        <h3 class="big">${entry.title}</h3>
         ${renderMd(entry.content)}
-        ${photosHtml}
-        ${amountHtml}
+        ${entry.amountRaised ? `<p class="raised"><b class="big">${entry.amountRaised.replace(/^Rs\.?\s*/, '₹').replace('/-', '')}</b>raised</p>` : ''}
+        ${photos.length ? `<div class="dept-event-photos">${photos.map((url, i) =>
+          `<button aria-label="Open photo ${i + 1}" data-photos="${list}" onclick="openDeptLightbox(JSON.parse(this.dataset.photos),${i})"><img src="${esc(url)}" alt="" onerror="_cldImgError(this)"></button>`).join('')}</div>` : ''}
       </template>
-    </div>`;
+    </button>`;
 }
 
-/** Build dept-specific extra sections (Finance donate CTA, Social connect) */
+/** Department extras: Finance asks for donations, Social links out */
 function buildExtraSection(slug, d) {
   if (slug === 'finance' && d.donateText) {
     return `
-      <div class="dept-detail-section">
-        <h2>support our work</h2>
-        <div class="dept-donate-cta">
-          <p>${d.donateText}</p>
-          <button class="dept-donate-btn" onclick="showPage('donate')">❤️ donate now</button>
-        </div>
-      </div>`;
+      <section class="join sun">
+        <h2 class="big">Support our work</h2>
+        <div><p>${d.donateText}</p><button class="btn" onclick="showPage('donate')">Donate</button></div>
+      </section>`;
   }
   if (slug === 'social' && d.socialLinks) {
     const sl = d.socialLinks;
     return `
-      <div class="dept-detail-section">
-        <h2>connect with us</h2>
-        <p style="font-size:0.97rem;color:var(--ink-soft);line-height:1.72;margin-bottom:1.2rem;">${d.connectText || ''}</p>
-        <div class="social-connect-grid">
-          <a class="social-connect-item" href="mailto:${sl.email}">
-            <span class="social-connect-icon">✉️</span>
-            <div>
-              <div class="social-connect-label">Email Us</div>
-              <div class="social-connect-sub">${sl.email}</div>
-            </div>
-          </a>
-          <a class="social-connect-item inactive" href="${sl.instagram}" target="_blank" rel="noopener noreferrer">
-            <span class="social-connect-icon">📸</span>
-            <div>
-              <div class="social-connect-label">Instagram — ${sl.instagramHandle || sl.instagram}</div>
-              <div class="social-connect-sub">${sl.instagramStatus || ''}</div>
-            </div>
-          </a>
-          <a class="social-connect-item" href="${sl.linkedin}" target="_blank" rel="noopener noreferrer">
-            <span class="social-connect-icon">💼</span>
-            <div>
-              <div class="social-connect-label">LinkedIn</div>
-              <div class="social-connect-sub">${sl.linkedinHandle || sl.linkedin}</div>
-            </div>
-          </a>
+      <section class="wrap" style="padding-top:96px">
+        <h2 class="big">Connect with us</h2>
+        <p style="margin-top:16px">${d.connectText || ''}</p>
+        <div class="socials">
+          <a href="mailto:${sl.email}"><b class="big">Email</b>${sl.email}</a>
+          <a href="${sl.instagram}" target="_blank" rel="noopener noreferrer"><b class="big">Instagram</b>${sl.instagramHandle || ''}${sl.instagramStatus ? `<br>${plain(sl.instagramStatus)}` : ''}</a>
+          <a href="${sl.linkedin}" target="_blank" rel="noopener noreferrer"><b class="big">LinkedIn</b>${sl.linkedinHandle || ''}</a>
         </div>
-      </div>`;
+      </section>`;
   }
   return '';
 }
+
+const PAGE_ERROR = '<p class="page-error" role="alert">This page couldn\'t load right now. Try refreshing.</p>';
 
 async function loadPage(name) {
   // Environment detection: only cache in production
@@ -192,6 +237,7 @@ async function loadPage(name) {
   // Skip cache check in development mode
   if (!isDevelopment && _loaded[name]) {
     if (name === 'memoriam') loadMemorial();
+    if (name === 'donate') loadFundraiser();
     return;
   }
   
@@ -215,119 +261,97 @@ async function loadPage(name) {
     
     if (name === 'dogs') loadDogs();
     if (name === 'memoriam') loadMemorial();
-    if (name === 'departments') setupDeptCards();
     if (name === 'gallery') renderMediaGrid();
     if (name === 'team') loadTeam();
+    if (name === 'donate') loadFundraiser();
   } catch (e) {
-    container.innerHTML = `<div style="text-align:center;padding:4rem 2rem;font-family:'Caveat',cursive;font-size:1.3rem;color:var(--accent);">
-      ⚠️ couldn't load this page right now. try refreshing.
-    </div>`;
+    container.innerHTML = PAGE_ERROR;
   }
 }
 
-async function showPage(name) {
+/* Hide whatever is showing and mark one menu item as current */
+function leavePage(navName) {
   stopStory();
-  PAGES.forEach(p => {
-    document.getElementById('page-' + p).classList.remove('active');
-    const btn = document.getElementById('nav-' + p);
-    if (btn) btn.classList.remove('active');
+  document.querySelectorAll('.page.active').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links button').forEach(b => {
+    b.classList.toggle('active', b.id === 'nav-' + navName);
+    b.toggleAttribute('aria-current', b.id === 'nav-' + navName);
   });
-  // Also hide dept detail page
-  const deptDetail = document.getElementById('page-dept-detail');
-  if (deptDetail) deptDetail.classList.remove('active');
-  await loadPage(name);
-  document.body.classList.toggle('on-home', name === 'home');
-  document.getElementById('page-' + name).classList.add('active');
-  if (name === 'home') startStory();
-  const activeBtn = document.getElementById('nav-' + name);
-  if (activeBtn) activeBtn.classList.add('active');
+}
+
+/* Show a filled page from the top. The URL keeps up so any page can be linked to, e.g. /#privacy */
+function enterPage(el, hash) {
+  document.querySelectorAll('.page.active').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
   closeNav();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  history.replaceState(null, '', hash ? '#' + hash : location.pathname);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  updateMenu();
+}
+
+async function showPage(name) {
+  leavePage(name);
+  await loadPage(name);
+  enterPage(document.getElementById('page-' + name), name === 'home' ? '' : name);
+  if (name === 'home') startStory();
 }
 
 async function showDeptDetail(slug) {
-  // Hide all main pages, mark departments nav active
-  PAGES.forEach(p => {
-    document.getElementById('page-' + p).classList.remove('active');
-    const btn = document.getElementById('nav-' + p);
-    if (btn) btn.classList.remove('active');
-  });
-  const deptBtn = document.getElementById('nav-departments');
-  if (deptBtn) deptBtn.classList.add('active');
-
-  const detailContainer = document.getElementById('page-dept-detail');
+  leavePage('departments');
+  const page = document.getElementById('page-dept-detail');
   const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
   try {
     // Fetch JSON (skip cache in dev so edits show immediately)
     if (isDev || !DEPT_CACHE[slug]) {
-      const url = `public/departments/${slug}.json${isDev ? '?v=' + Date.now() : ''}`;
-      const res = await fetch(url);
+      const res = await fetch(`public/departments/${slug}.json${isDev ? '?v=' + Date.now() : ''}`);
       if (!res.ok) throw new Error(res.status);
       DEPT_CACHE[slug] = await res.json();
     }
 
-    const d = DEPT_CACHE[slug];
-    const respItems  = (d.resp    || []).map(r => `<li>${r}</li>`).join('');
-    const entryCards = (d.entries || []).map(buildEntryCard).join('');
-
-    detailContainer.innerHTML = `
-      <div class="dept-detail-page">
-        <div class="dept-detail-back">
-          <button class="dept-back-btn" onclick="backToDepartments()">← back to departments</button>
-        </div>
-        <div class="dept-detail-hero ${d.heroClass}">
-          <div class="dept-detail-num">${d.num}</div>
-          <span class="dept-detail-icon">${d.icon}</span>
-          <h1 class="dept-detail-title">${d.title}</h1>
-          <p class="dept-detail-tagline">${d.tagline}</p>
-        </div>
-        <div class="dept-detail-content">
-          <div class="dept-detail-section">
-            <h2>what we do</h2>
-            <p>${d.what}</p>
-          </div>
-          <div class="dept-detail-section">
-            <h2>responsibilities</h2>
-            <ul class="dept-resp">${respItems}</ul>
-          </div>
-          <div class="dept-detail-section">
-            <h2>past highlights</h2>
-            <div class="dept-entries">${entryCards}</div>
-          </div>
-          <div class="dept-detail-section">
-            <h2>who thrives here</h2>
-            <p>${d.who}</p>
-          </div>
-          ${buildExtraSection(slug, d)}
-        </div>
-        <footer>made with <span class="heart">❤️</span> by pawsitive · ashoka university · 🐾</footer>
+    const d = DEPT_CACHE[slug], look = DEPT_LOOK[slug];
+    page.innerHTML = `
+      <div class="dept">
+        <header class="top ${look.tone}${look.tone === 'night' ? ' dark-top' : ''}">
+          ${look.tone === 'night' ? '<i class="beam" aria-hidden="true"></i>' : ''}
+          <a class="link back" href="#departments" onclick="showPage('departments');return false">All departments</a>
+          <h1>${d.title}</h1>
+          <p class="top-text">${d.tagline}</p>
+          <img class="pup" src="public/home/${look.dog}.webp" alt="" width="${look.w}" height="${look.h}">
+        </header>
+        <p class="statement">${d.what}</p>
+        <section class="wrap">
+          <h2 class="big">What they handle</h2>
+          <ul class="jobs">${(d.resp || []).map(r => `<li>${r}</li>`).join('')}</ul>
+        </section>
+        <section class="wrap">
+          <h2 class="big">Past highlights</h2>
+          <div class="entries">${(d.entries || []).map(buildEntryCard).join('')}</div>
+        </section>
+        <section class="who ink">
+          <h2 class="big">Who thrives here</h2>
+          <div><p>${d.who}</p><button class="btn on-dark" onclick="showPage('contact')">Get in touch</button></div>
+        </section>
+        ${buildExtraSection(slug, d)}
       </div>`;
-
   } catch (e) {
-    detailContainer.innerHTML = `<div style="text-align:center;padding:4rem 2rem;font-family:'Caveat',cursive;font-size:1.3rem;color:var(--accent);">⚠️ couldn't load this page right now. try refreshing.</div>`;
+    page.innerHTML = PAGE_ERROR;
   }
-
-  detailContainer.classList.add('active');
-  closeNav();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  enterPage(page, slug);
 }
 
-function backToDepartments() {
-  document.getElementById('page-dept-detail').classList.remove('active');
-  showPage('departments');
+/* ── Menu bar ── clear at the very top of a page, out of the way while scrolling
+   down, and back on a solid bar as soon as you scroll up ── */
+let _menuY = 0;
+function updateMenu() {
+  const { classList } = document.querySelector('body > nav');
+  const moved = scrollY - _menuY;
+  if (scrollY < 8) classList.remove('away', 'solid');
+  else if (moved > 4) classList.add('away');
+  else if (moved < -4) { classList.remove('away'); classList.add('solid'); }
+  if (Math.abs(moved) > 4 || scrollY < 8) _menuY = scrollY;
 }
-
-function toggleEventCard(card) {
-  card.classList.toggle('open');
-}
-
-function setupDeptCards() {
-  // Ensure keyboard accessibility works after dynamic load
-  document.querySelectorAll('.dept-card-link').forEach(card => {
-    card.style.cursor = 'pointer';
-  });
-}
+addEventListener('scroll', updateMenu, { passive: true });
 
 function toggleNav() {
   const links = document.getElementById('nav-links');
@@ -359,18 +383,23 @@ document.addEventListener('keydown', e => {
     const links = document.getElementById('nav-links');
     if (links && links.classList.contains('open')) closeNav();
     const entryModal = document.getElementById('deptEntryModal');
-    if (entryModal && entryModal.classList.contains('open')) closeDeptEntryModal({ closeForced: true });
+    const viewer = document.getElementById('imgLightbox');
+    if (entryModal?.classList.contains('open') && !viewer.classList.contains('open')) closeDeptEntryModal({ closeForced: true });
   }
 });
 
 /* Dept entry detail modal */
 function openEntryModal(card) {
-  const tpl = card.querySelector('template.dept-entry-full');
+  const tpl = card.querySelector('template');
   if (!tpl) return;
   const content = document.getElementById('deptEntryModalContent');
   content.innerHTML = '';
   content.appendChild(tpl.content.cloneNode(true));
-  document.getElementById('deptEntryModal').classList.add('open');
+  const modal = document.getElementById('deptEntryModal');
+  modal.classList.add('open');
+  modal.opener = card;
+  modal.querySelector('.dept-entry-modal-box').scrollTop = 0;
+  modal.querySelector('.dept-entry-modal-close').focus({ focusVisible: false });
   lockScroll();
 }
 
@@ -379,13 +408,16 @@ function closeDeptEntryModal(e) {
   if (!modal) return;
   if (e && (e.target === modal || e.closeForced)) {
     modal.classList.remove('open');
+    modal.opener?.focus({ preventScroll: true });
     unlockScroll();
   }
 }
 
-function toggleTheme() {
-  const html = document.documentElement;
-  html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+/* Open the page named in the URL hash, or home */
+function showPageFromHash() {
+  const name = location.hash.slice(1);
+  if (DEPT_LOOK[name]) showDeptDetail(name);
+  else showPage(PAGES.includes(name) ? name : 'home');
 }
-
-document.addEventListener('DOMContentLoaded', () => showPage('home'));
+document.addEventListener('DOMContentLoaded', showPageFromHash);
+window.addEventListener('hashchange', showPageFromHash);

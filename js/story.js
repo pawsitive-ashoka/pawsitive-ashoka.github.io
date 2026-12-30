@@ -1,4 +1,4 @@
-/* ─── story.js ─── scroll story homepage: scrolling, menu bar, dog names ─── */
+/* ─── story.js ─── scroll story homepage: scrolling and dog names ─── */
 /* Each .scene in pages/home.html is taller than the screen and holds a pinned .stage.
    As you scroll through a scene, its progress p goes 0 → 1 and draw[name](el, p) paints it.
    app.js calls startStory() when the homepage is shown and stopStory() when it is left. */
@@ -63,7 +63,7 @@ const { startStory, stopStory } = (() => {
     }
   };
 
-  let story = null, scenes = [], rows = [], tiles = [], boxes = [], frame = 0, lastY = 0, watcher = null;
+  let story = null, scenes = [], rows = [], tiles = [], boxes = [], frame = 0, watcher = null;
   const live = () => story.classList.contains('live');
 
   const measure = () => {
@@ -71,19 +71,9 @@ const { startStory, stopStory } = (() => {
     boxes = scenes.map(({ el }) => ({ top: el.offsetTop, run: el.offsetHeight - vh }));
   };
 
-  // clear over the opening, then out of the way until you scroll back up
-  const menu = () => {
-    const nav = $('body > nav'), past = scrollY > $('.opening', story).offsetHeight - innerHeight * (live() ? 1 : .2);
-    nav.classList.toggle('solid', past);
-    if (!past || scrollY < lastY - 4) nav.classList.remove('away');
-    else if (scrollY > lastY + 4) nav.classList.add('away');
-    if (Math.abs(scrollY - lastY) > 4) lastY = scrollY;
-  };
-
   const tick = () => {
     frame = 0;
     if (!story) return;
-    menu();
     if (!live()) return;
     let busy = false;
     scenes.forEach((s, i) => {
@@ -175,7 +165,6 @@ const { startStory, stopStory } = (() => {
     removeEventListener('scroll', ask);
     watcher.disconnect();
     cancelAnimationFrame(frame); frame = 0;
-    $('body > nav').classList.remove('solid', 'away');
     story = null;
   };
   const startStory = () => {
@@ -184,7 +173,6 @@ const { startStory, stopStory } = (() => {
     if (!story) return;
     scenes = $$('[data-scene]', story).map(el => ({ el, name: el.dataset.scene, p: null }));
     rows = $$('.work li', story); tiles = $$('.tile-photo img', story);
-    lastY = scrollY;
     setUp(story);
     setMotion();
     addEventListener('scroll', ask, { passive: true });

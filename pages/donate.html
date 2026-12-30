@@ -1,31 +1,30 @@
-<div class="page-header">
-  <h1>❤️ donate</h1>
-  <p>every rupee goes directly to food, medicine & care for our campus animals</p>
-</div>
-<div class="donate-inner">
-  <div class="donate-why">
-    <span class="big-paw">🐾</span>
+<div class="donate">
+  <header class="top sun">
     <div>
-      <h3>where your money goes</h3>
-      <p>100% of donations fund daily feeding, emergency vet care, medicines, medical kit restocking, and spay/neuter programs. Our finance team keeps transparent records — ask us anytime. No middlemen. Just care.</p>
-    </div>
-  </div>
-  <div class="donate-grid">
-    <div class="donate-card">
-      <div class="donate-card-head"><h3>📱 pay via UPI</h3><p>instant, zero-fee. scan the QR or copy the ID below.</p></div>
-      <div class="donate-card-body">
-        <div class="upi-qr-box">
-          <img src="public/donate/upi-qr-yashvi.jpeg" alt="UPI QR code for Yashvi Mehta" class="upi-qr-img" width="1152" height="1600" />
-        </div>
-        <div class="upi-id-row">
-          <span class="upi-id-text" id="upiIdText">mehtayashvi2006@okicici</span>
-          <button class="copy-btn" id="copyBtn" onclick="copyUPI()">copy</button>
-        </div>
+      <h1>Donate</h1>
+      <p class="top-text">Every rupee goes directly to food, medicine and care for our campus animals. Scan the code with any UPI app, or copy the ID.</p>
+      <div class="upi">
+        <span class="upi-id-text" id="upiIdText">mehtayashvi2006@okicici</span>
+        <button class="btn" id="copyBtn" onclick="copyUPI()">Copy ID</button>
       </div>
+      <p class="small">Donations are generally not refundable. See our <a href="#terms" onclick="showPage('terms');return false">terms and conditions</a>.</p>
     </div>
-  </div>
+    <img class="qr" src="public/donate/upi-qr-yashvi.jpeg" alt="UPI QR code for Yashvi Mehta" width="1152" height="1600">
+  </header>
+
+  <!-- filled by js/fundraiser.js while a fundraiser is running -->
+  <div id="fundraiser"></div>
+
+  <section class="wrap">
+    <h2 class="big">Where it goes</h2>
+    <ul class="uses">
+      <li class="big">Daily feeding</li>
+      <li class="big">Emergency vet care</li>
+      <li class="big">Medicines</li>
+      <li class="big">Medical kits</li>
+      <li class="big">Spay and neuter</li>
+    </ul>
+    <p>That's 100% of donations. Our finance team keeps transparent records, so ask us anytime. No middlemen. Just care.</p>
+    <img class="peek" src="public/home/mighty-raju.webp" alt="Mighty Raju, a small puppy, peeking up from the bottom of the section" width="900" height="812" loading="lazy">
+  </section>
 </div>
-<footer>
-  <span class="footer-main">made with <span class="heart">❤️</span> by pawsitive</span>
-  <span class="footer-credit">built by <a href="https://github.com/28nitin07" target="_blank" rel="noopener noreferrer" class="footer-glow">Nitin S</a> @ Ashoka University</span>
-</footer>
