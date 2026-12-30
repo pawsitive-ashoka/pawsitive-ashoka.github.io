@@ -17,6 +17,23 @@ npm run dev
 
 ---
 
+## Homepage
+
+The homepage is a story that plays as you scroll: morning at the top, night at the bottom.
+
+| To change | Edit |
+|-----------|------|
+| Text, numbers and which dogs appear | `pages/home.html` |
+| Photos | `public/home/` (dogs are cut-outs with a transparent background) |
+| Colours and layout | `styles/story.css` |
+| How things move | `js/story.js` |
+
+- **The names and the count update by themselves** from `public/dogs/content/`. Locally, run `node .github/scripts/rebuild-manifests.js` after adding a dog.
+- **Dogs shown on the page are picked by hand.** `data-dog` must match the dog's `name` exactly, because clicking them opens that profile. If a featured dog moves to In Memoriam, swap them out here too.
+- Visitors with Reduce Motion turned on get the same page without the scrolling effects. Check both when you change the layout.
+
+---
+
 ## Team Page
 
 The team page (`pages/team.html`) is a year-by-year archive. Each year lives in `public/team/YYYY-YY/`.
