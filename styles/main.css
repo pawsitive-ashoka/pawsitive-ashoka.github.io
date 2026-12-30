@@ -817,16 +817,9 @@ nav::after {
 .form-success{display:none;text-align:center;padding:1rem;font-family:'Caveat',cursive;font-size:1.2rem;color:var(--accent3);}
 .form-error{display:none;text-align:center;padding:0.8rem 1rem;margin-top:0.8rem;font-family:'Caveat',cursive;font-size:1.05rem;color:var(--accent);background:var(--bg2);border:2px solid var(--accent);border-radius:12px;line-height:1.5;}
 
-/* LEGAL (privacy policy, terms) */
-.legal{width:100%;max-width:720px;margin:0 auto;padding:1rem 2rem 5rem;line-height:1.8;}
-.legal h2{font-family:'Caveat',cursive;font-size:1.8rem;font-weight:700;line-height:1.2;margin:2.4rem 0 0.6rem;}
-.legal p{margin-bottom:0.9rem;}
-.legal ul{margin:0 0 0.9rem;padding-left:1.3rem;}
-.legal li{margin-bottom:0.5rem;}
-.legal li::marker{color:var(--accent);}
-.legal a,.legal-note a{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px;}
+/* small print linking to the privacy policy or terms (the pages themselves are in story.css) */
 .legal-note{font-size:0.88rem;color:var(--ink-soft);text-align:center;margin-top:0.9rem;line-height:1.6;}
-@media(max-width:768px){.legal{padding:0.5rem 1.2rem 4rem;}}
+.legal-note a{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px;}
 
 /* FOOTER */
 footer {

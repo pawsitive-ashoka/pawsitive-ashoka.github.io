@@ -66,6 +66,8 @@ function unlockScroll() {
 }
 
 const PAGES = ['home','about','dogs','memoriam','departments','team','gallery','donate','contact','privacy','terms'];
+// Pages with the look in styles/story.css; the rest use styles/main.css
+const STORY_PAGES = ['home','privacy','terms'];
 const DEPT_SLUGS = ['events','finance','ground','social'];
 const _loaded = {};
 let _currentDept = null;
@@ -238,7 +240,7 @@ async function showPage(name) {
   const deptDetail = document.getElementById('page-dept-detail');
   if (deptDetail) deptDetail.classList.remove('active');
   await loadPage(name);
-  document.body.classList.toggle('on-home', name === 'home');
+  document.body.classList.toggle('on-home', STORY_PAGES.includes(name));
   document.getElementById('page-' + name).classList.add('active');
   if (name === 'home') startStory();
   const activeBtn = document.getElementById('nav-' + name);
