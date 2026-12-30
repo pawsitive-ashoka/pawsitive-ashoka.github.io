@@ -15,6 +15,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;background:#fff;color:var(--ink);font-family:var(--day);font-size:19px;line-height:1.5}
+body.locked{border-right:var(--bar,0) solid var(--ink)}   /* stands in for the scroll bar behind a pop-up */
 body.scroll-unlocked{overflow:auto!important;overflow-x:hidden!important}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{background:none;border:0;text-align:inherit;cursor:pointer}
@@ -25,13 +26,24 @@ ul,ol{list-style:none}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px}
 ::selection{background:var(--ink);color:var(--sun)}
 
+/* scroll bar: yellow on black, so it shows against every colour on the site. Phones keep their own */
+@media(hover:hover) and (pointer:fine){
+html::-webkit-scrollbar{width:14px}
+html::-webkit-scrollbar-track{background:var(--ink)}
+html::-webkit-scrollbar-thumb{min-height:72px;border:3px solid var(--ink);border-radius:99px;background:var(--sun)}
+html::-webkit-scrollbar-thumb:hover{background:#FFD166}
+@supports not selector(::-webkit-scrollbar){html{scrollbar-color:var(--sun) var(--ink)}}
+}
+.profile-text,.dogs-filter-body,.dept-entry-modal-box{scrollbar-width:thin;scrollbar-color:#0E0E1099 transparent}
+.profile.night .profile-text{scrollbar-color:#F3EDF080 transparent}
+
 .page{display:none}
 .page.active{display:flex;flex-direction:column;flex:1}
 .page *{min-width:0}
 
 /* ---------- menu bar ---------- */
 /* app.js: clear over a page's header, .away while scrolling down, .solid once back up */
-body>nav{position:fixed;inset:0 0 auto;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px var(--gut);color:var(--ink);transition:transform .25s ease-out}
+body>nav{position:fixed;inset:0 var(--bar,0) auto 0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px var(--gut);color:var(--ink);transition:transform .25s ease-out}
 body:has(.page.active .dark-top)>nav{color:#fff}
 body>nav.solid,body>nav.solid.solid{background:var(--ink);color:#fff}
 body>nav.away:not(:focus-within){transform:translateY(-100%)}
