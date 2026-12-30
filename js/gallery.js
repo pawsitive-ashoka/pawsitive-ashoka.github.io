@@ -177,52 +177,78 @@ async function renderMediaGrid() {
 let _lbIndex = 0;
 let _lbImages = null; // null = gallery mode; array = dept entry mode
 
+const _lbPool = () => _lbImages || mediaImages;
+const _lbSrc = i => _lbImages ? _lbImages[i] : _imgUrl(mediaImages[i]);
+
+/** The small version of the photo being viewed, if it is on screen: the photo grows out of it and back into it */
+function _lbTile() {
+  const tile = document.querySelectorAll(_lbImages ? '#deptEntryModalContent .dept-event-photos button' : '#mediaGrid .media-tile:not(.video-tile)')[_lbIndex];
+  return onScreen(tile) ? tile : null;
+}
+
+function _lbShow() {
+  const img = document.getElementById('lbImg'), n = _lbPool().length;
+  if (_lbImages) delete img.dataset.fallback;
+  else img.dataset.fallback = '/public/gallery/' + mediaImages[_lbIndex];
+  img.onerror = () => _cldImgError(img);
+  img.src = _lbSrc(_lbIndex);
+  document.getElementById('lbCounter').textContent = n > 1 ? (_lbIndex + 1) + ' / ' + n : '';
+  if (n > 1) [1, -1].forEach(d => { new Image().src = _lbSrc((_lbIndex + d + n) % n); });   // ready for the arrows
+}
+
+function _lbOpen() {
+  const img = document.getElementById('lbImg');
+  glide('photo', () => {
+    _lbShow();
+    document.getElementById('imgLightbox').classList.add('open');
+    lockScroll();
+    return within(img.decode().catch(() => {}), 400);
+  }, _lbTile(), () => img);
+}
+
 function openLightbox(i) {
   _lbImages = null;
   _lbIndex = i;
-  const lb = document.getElementById('imgLightbox');
-  const lbImg = document.getElementById('lbImg');
-  lbImg.dataset.fallback = '/public/gallery/' + mediaImages[_lbIndex];
-  lbImg.src = _imgUrl(mediaImages[_lbIndex]);
-  document.getElementById('lbCounter').textContent = (_lbIndex + 1) + ' / ' + mediaImages.length;
-  lb.classList.add('open');
-  lockScroll();
+  _lbOpen();
 }
 
 function openDeptLightbox(imgs, i) {
   _lbImages = imgs;
   _lbIndex = i;
-  const lb = document.getElementById('imgLightbox');
-  document.getElementById('lbImg').src = imgs[i];
-  document.getElementById('lbCounter').textContent = imgs.length > 1 ? (i + 1) + ' / ' + imgs.length : '';
-  lb.classList.add('open');
-  lockScroll();
+  _lbOpen();
 }
 
 function closeLightbox(e) {
   const lb = document.getElementById('imgLightbox');
-  if (e.target === lb || e.closeForced) {
+  if (e.target !== lb && !e.closeForced) return;
+  const tile = _lbTile();
+  _lbTurn++;
+  document.getElementById('lbImg').getAnimations().forEach(a => a.cancel());
+  glide('photo', () => {
     lb.classList.remove('open');
     _lbImages = null;
     unlockScroll();
-  }
+  }, tile && document.getElementById('lbImg'), () => tile);
 }
 
-function lightboxNav(dir) {
-  const pool = _lbImages || mediaImages;
-  _lbIndex = (_lbIndex + dir + pool.length) % pool.length;
-  const img = document.getElementById('lbImg');
-  img.style.opacity = '0';
-  setTimeout(() => {
-    if (_lbImages) {
-      img.src = _lbImages[_lbIndex];
-    } else {
-      img.dataset.fallback = '/public/gallery/' + mediaImages[_lbIndex];
-      img.src = _imgUrl(mediaImages[_lbIndex]);
-    }
-    document.getElementById('lbCounter').textContent = (_lbIndex + 1) + ' / ' + pool.length;
-    img.style.opacity = '1';
-  }, 150);
+/** The old photo leaves one way and the next follows it in */
+let _lbTurn = 0;
+async function lightboxNav(dir) {
+  const n = _lbPool().length, img = document.getElementById('lbImg'), turn = ++_lbTurn;
+  if (n < 2) return;
+  _lbIndex = (_lbIndex + dir + n) % n;
+  if (!calmMotion.matches) {
+    const next = new Image();
+    next.src = _lbSrc(_lbIndex);
+    const out = img.animate([{ opacity: 0, translate: `${dir * -48}px 0` }], { duration: 130, easing: 'ease-out', fill: 'forwards' });
+    await Promise.allSettled([out.finished, within(next.decode(), 3000)]);
+    if (turn !== _lbTurn) return;   // pressed again, or closed
+  }
+  _lbShow();
+  await img.decode().catch(() => {});
+  if (turn !== _lbTurn) return;
+  img.getAnimations().forEach(a => a.cancel());
+  if (!calmMotion.matches) img.animate([{ opacity: 0, translate: `${dir * 48}px 0` }, { opacity: 1, translate: '0 0' }], { duration: 260, easing: EASE_OUT });
 }
 
 /* ── Video modal ── */

@@ -50,66 +50,183 @@ function initials(name) {
   return `<span class="initials" aria-hidden="true">${esc(letters.length > 1 ? letters[0] + letters.at(-1) : letters[0])}</span>`;
 }
 
+/* ── Shared: movement ── all of it is skipped for visitors with Reduce Motion on ── */
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const EASE_OUT = 'cubic-bezier(.2,.8,.2,1)';   // same as --out in main.css
+const onScreen = el => {
+  const r = el?.getBoundingClientRect();
+  return !!r && r.width > 0 && r.bottom > 0 && r.top < innerHeight;
+};
+
+/** Change the page as one movement (a view transition). kind picks the styles under "movement" in
+    main.css. from and to() are the same picture before and after; it travels between the two places. */
+let _glide = null;
+async function glide(kind, update, from, to) {
+  if (!document.startViewTransition || calmMotion.matches || document.hidden) return update();
+  const root = document.documentElement;
+  let dest = null;
+  root.dataset.glide = kind;
+  if (from) from.style.viewTransitionName = 'glide';
+  const t = _glide = document.startViewTransition(async () => {
+    if (from) from.style.viewTransitionName = '';
+    await update();
+    dest = from ? to() : null;
+    if (dest) dest.style.viewTransitionName = 'glide';
+  });
+  t.ready.catch(() => {});   // skipped, because another one started
+  t.finished.catch(() => {}).then(() => {
+    if (dest) dest.style.viewTransitionName = '';
+    if (_glide === t) { _glide = null; delete root.dataset.glide; }
+  });
+  await t.updateCallbackDone;
+}
+
+/** Things that have just loaded come up one after another, only those on screen */
+function arrive(els) {
+  if (calmMotion.matches) return;
+  [...els].filter(onScreen).forEach((el, i) => el.animate(
+    [{ translate: '0 44px', opacity: 0 }, { translate: '0 0', opacity: 1 }],
+    { duration: 520, delay: Math.min(i * 45, 450), easing: EASE_OUT, fill: 'backwards' }));
+}
+
+const within = (promise, ms) => Promise.race([promise, new Promise(r => setTimeout(r, ms))]);
+
 /* ── Shared: full-screen profile, used for dogs, memorials and the team ──
-   items: anything; describe(item) returns { name, photos, facts, text, tags, night }.
-   tags may be a string or a DOM node. Arrow keys and the buttons move between items. */
+   items: anything; describe(item) returns { name, photos, facts, text, tags, night, card }.
+   tags may be a string or a DOM node. card is the item's card on the page: its photo grows into
+   the profile and shrinks back on closing. Arrow keys and the buttons move between items. */
 function openProfile(items, at, describe) {
   const opener = document.activeElement;
   const box = document.createElement('dialog');
+  box.innerHTML = `
+    <div class="profile-photo"></div>
+    <div class="profile-side">
+      <div class="profile-bar">
+        ${items.length > 1 ? '<button data-step="-1">Previous</button><button data-step="1">Next</button>' : ''}
+        <button class="close">Close</button>
+      </div>
+      <div class="profile-text"></div>
+    </div>`;
   document.body.appendChild(box);
+  const frame = box.querySelector('.profile-photo'), side = box.querySelector('.profile-text');
+  const cardPhoto = () => {
+    const el = describe(items[at]).card?.querySelector('.card-photo');
+    return onScreen(el) ? el : null;
+  };
 
-  const show = i => {
+  // The new photo wipes over the old one from the side you are moving towards (dir: 1, -1 or 0 for no movement).
+  // Resolves once it can be seen.
+  const setPhoto = (src, name, dir) => new Promise(done => {
+    const old = [...frame.querySelectorAll('.shot')];
+    const moving = dir && !calmMotion.matches;
+    let shot;
+    const reveal = () => {
+      done();
+      if (!shot.isConnected) return;
+      shot.style.visibility = '';
+      const clear = () => old.forEach(o => o.remove());
+      if (!moving) return clear();
+      shot.animate([{ clipPath: dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }],
+        { duration: 420, easing: EASE_OUT }).finished.then(clear, clear);
+    };
+    const useInitials = () => {
+      const t = document.createElement('template');
+      t.innerHTML = initials(name);
+      const el = t.content.firstChild;
+      el.classList.add('shot');
+      if (shot) shot.replaceWith(el); else frame.append(el);
+      shot = el;
+      reveal();
+    };
+    if (!src) return useInitials();
+    shot = new Image();
+    shot.className = 'shot';
+    shot.alt = name;
+    shot.style.visibility = 'hidden';
+    shot.onload = () => {
+      shot.classList.toggle('wide', shot.naturalWidth > shot.naturalHeight * 1.12);   // shown whole instead of cropped
+      shot.decode().catch(() => {}).then(reveal);
+    };
+    shot.onerror = () => { shot.onerror = useInitials; _cldImgFallback(shot); };
+    shot.src = src;
+    frame.append(shot);
+    // on a slow connection, don't leave the last photo up beside the new name
+    old.forEach(o => o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: 250, fill: 'forwards' }));
+  });
+
+  const show = (i, dir) => {
     at = (i + items.length) % items.length;
     const { name, photos = [], facts = [], text = '', tags, night } = describe(items[at]);
-    box.className = 'profile' + (night ? ' night' : '');
+    box.className = 'profile' + (night ? ' night' : '') + (box.classList.contains('glided') ? ' glided' : '');
     box.setAttribute('aria-label', name);
+    box.style.setProperty('--dir', dir);
+    frame.querySelector('.profile-thumbs')?.remove();
+    const shown = setPhoto(photos[0], name, dir);
+    if (photos.length > 1) frame.insertAdjacentHTML('beforeend', `<div class="profile-thumbs">${photos.map((src, n) =>
+      `<button aria-label="Photo ${n + 1}" aria-pressed="${!n}"><img src="${esc(src)}" alt=""></button>`).join('')}</div>`);
     // --n sizes the name so that its longest word fits the column
-    box.innerHTML = `
-      <div class="profile-photo">${photos[0] ? `<img class="shot" src="${esc(photos[0])}" alt="${esc(name)}">` : initials(name).replace('class="', 'class="shot ')}
-        ${photos.length > 1 ? `<div class="profile-thumbs">${photos.map((src, n) =>
-          `<button aria-label="Photo ${n + 1}" aria-pressed="${!n}"><img src="${esc(src)}" alt=""></button>`).join('')}</div>` : ''}
-      </div>
-      <div class="profile-side">
-        <div class="profile-bar">
-          ${items.length > 1 ? '<button data-step="-1">Previous</button><button data-step="1">Next</button>' : ''}
-          <button class="close">Close</button>
-        </div>
-        <div class="profile-text">
-          <h2 class="big" style="--n:${Math.max(...name.split(/\s+/).map(w => w.length))}">${esc(name)}</h2>
-          ${facts.length ? `<dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
-          ${text.split(/\n\s*\n/).filter(s => s.trim()).map(s => `<p>${esc(s)}</p>`).join('')}
-          <div class="tags"></div>
-        </div>
-      </div>`;
-    if (tags) box.querySelector('.tags').append(tags); else box.querySelector('.tags').remove();
-    const img = box.querySelector('.profile-photo > img');
-    if (img) {
-      img.onload = () => img.classList.toggle('wide', img.naturalWidth > img.naturalHeight * 1.12);   // shown whole instead of cropped
-      img.onerror = () => { img.onerror = () => { img.outerHTML = initials(name).replace('class="', 'class="shot '); }; _cldImgFallback(img); };
+    side.innerHTML = `
+      <h2 class="big" style="--n:${Math.max(...name.split(/\s+/).map(w => w.length))}">${esc(name)}</h2>
+      ${facts.length ? `<dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+      ${text.split(/\n\s*\n/).filter(s => s.trim()).map(s => `<p>${esc(s)}</p>`).join('')}`;
+    if (tags) {
+      const line = document.createElement('div');
+      line.className = 'tags';
+      line.append(tags);
+      side.append(line);
     }
-    box.scrollTop = 0;
+    side.scrollTop = box.scrollTop = 0;
+    // have the neighbours ready, so Next and Previous are instant
+    [1, -1].forEach(d => {
+      const src = describe(items[(at + d + items.length) % items.length]).photos?.[0];
+      if (src) new Image().src = src;
+    });
+    return shown;
+  };
+
+  let leaving = false;
+  const leave = async () => {
+    if (leaving) return;
+    leaving = true;
+    const card = cardPhoto();
+    if (card && onScreen(frame)) await glide('photo', () => box.close(), frame, () => card);
+    else {
+      if (!calmMotion.matches) {
+        box.classList.add('leaving');
+        await within(Promise.allSettled(box.getAnimations().map(a => a.finished)), 400);
+      }
+      box.close();
+    }
   };
 
   box.addEventListener('click', e => {
     const step = e.target.closest('[data-step]'), thumb = e.target.closest('.profile-thumbs button');
-    if (e.target === box || e.target.closest('.close')) box.close();
-    else if (step) {
-      show(at + Number(step.dataset.step));
-      box.querySelector(`[data-step="${step.dataset.step}"]`).focus();
-    } else if (thumb) {
-      box.querySelector('.profile-photo > img').src = thumb.firstChild.src;
-      thumb.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === thumb));
+    if (e.target === box || e.target.closest('.close')) leave();
+    else if (step) show(at + Number(step.dataset.step), Number(step.dataset.step));
+    else if (thumb && thumb.getAttribute('aria-pressed') !== 'true') {
+      const all = [...thumb.parentNode.children], from = all.findIndex(b => b.getAttribute('aria-pressed') === 'true');
+      setPhoto(thumb.firstChild.src, box.getAttribute('aria-label'), all.indexOf(thumb) > from ? 1 : -1);
+      all.forEach(b => b.setAttribute('aria-pressed', b === thumb));
     }
   });
   box.addEventListener('keydown', e => {
-    if (items.length > 1 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) show(at + (e.key === 'ArrowRight' ? 1 : -1));
+    if (items.length < 2 || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+    const dir = e.key === 'ArrowRight' ? 1 : -1;
+    show(at + dir, e.repeat ? 0 : dir);   // holding the key down flicks through without the movement
   });
+  box.addEventListener('cancel', e => { e.preventDefault(); leave(); });   // Escape
   box.addEventListener('close', () => { box.remove(); unlockScroll(); opener?.focus?.({ preventScroll: true }); });
 
-  show(at);
-  lockScroll();
-  box.showModal();
-  box.querySelector('.close').focus({ focusVisible: false });
+  const shown = show(at, 0), from = cardPhoto();
+  const open = () => {
+    lockScroll();
+    box.showModal();
+    box.querySelector('.close').focus({ focusVisible: false });
+  };
+  if (from) {
+    box.classList.add('glided');
+    glide('photo', () => { open(); return within(shown, 400); }, from, () => frame);
+  } else open();
   return box;
 }
 
@@ -279,35 +396,42 @@ async function loadPage(name) {
   }
 }
 
-/* Hide whatever is showing and mark one menu item as current */
+/* Mark one menu item as current. The old page stays up until the new one is ready */
+let _turn = 0;   // counts page changes, so a slow page can't replace one picked after it
 function leavePage(navName) {
-  stopStory();
-  document.querySelectorAll('.page.active').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-links button').forEach(b => {
     b.classList.toggle('active', b.id === 'nav-' + navName);
     b.toggleAttribute('aria-current', b.id === 'nav-' + navName);
   });
+  return ++_turn;
 }
 
-/* Show a filled page from the top. The URL keeps up so any page can be linked to, e.g. /#privacy */
-function enterPage(el, hash) {
-  document.querySelectorAll('.page.active').forEach(p => p.classList.remove('active'));
-  el.classList.add('active');
-  closeNav();
-  history.replaceState(null, '', hash ? '#' + hash : location.pathname);
-  window.scrollTo({ top: 0, behavior: 'instant' });
-  updateMenu();
+/* Show a filled page from the top. The URL keeps up so any page can be linked to, e.g. /#privacy.
+   from and to() are optional: a picture that is on both pages and travels across */
+async function enterPage(el, hash, from, to) {
+  const swap = () => {
+    closeNav();
+    stopStory();
+    document.querySelectorAll('.page.active').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    history.replaceState(null, '', hash ? '#' + hash : location.pathname);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    updateMenu();
+    if (el.id === 'page-home') startStory();
+  };
+  const old = document.querySelector('.page.active');
+  if (old && old !== el) await glide('page', swap, from, to); else swap();
 }
 
 async function showPage(name) {
-  leavePage(name);
+  const turn = leavePage(name);
+  if (name === 'home') stopStory();
   await loadPage(name);
-  enterPage(document.getElementById('page-' + name), name === 'home' ? '' : name);
-  if (name === 'home') startStory();
+  if (turn === _turn) await enterPage(document.getElementById('page-' + name), name === 'home' ? '' : name);
 }
 
 async function showDeptDetail(slug) {
-  leavePage('departments');
+  const turn = leavePage('departments');
   const page = document.getElementById('page-dept-detail');
   const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
@@ -347,7 +471,12 @@ async function showDeptDetail(slug) {
   } catch (e) {
     page.innerHTML = PAGE_ERROR;
   }
-  enterPage(page, slug);
+  if (turn !== _turn) return;
+  // the dog on the band you clicked walks over to its place on the department's page
+  const dog = document.querySelector(`.page.active .band[href="#${slug}"] .pup`), next = page.querySelector('.pup');
+  const walks = next && onScreen(dog);
+  if (next) next.style.animation = walks ? 'none' : '';
+  await enterPage(page, slug, walks ? dog : null, () => next);
 }
 
 /* ── Menu bar ── clear at the very top of a page, out of the way while scrolling

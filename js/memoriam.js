@@ -26,14 +26,18 @@ function buildMemorialCard({ meta, body }) {
 
 function openMemorial(card) {
   const cards = [...document.querySelectorAll('.memorial-grid .card')];
-  openProfile(cards, cards.indexOf(card), ({ dataset: d }) => ({
-    name: d.name,
-    photos: d.image ? [d.image] : [],
-    facts: [...(d.dates ? [['With us', d.dates]] : []), ...dogFacts(d.breed)],
-    text: d.body,
-    tags: tagLine(d.tags),
-    night: true
-  }));
+  openProfile(cards, cards.indexOf(card), card => {
+    const d = card.dataset;
+    return {
+      name: d.name,
+      photos: d.image ? [d.image] : [],
+      facts: [...(d.dates ? [['With us', d.dates]] : []), ...dogFacts(d.breed)],
+      text: d.body,
+      tags: tagLine(d.tags),
+      night: true,
+      card
+    };
+  });
 }
 
 /** Click opens the memorial. Hovering lights the candle; on a touch screen, holding a photo does. */
@@ -99,6 +103,7 @@ async function loadMemorial() {
     puppyGrid.innerHTML = puppies.map(c => c.card).join('');
     document.getElementById('memoriam-asawarpur-section').hidden = !puppies.length;
     [grid, puppyGrid].forEach(initMemorialGrid);
+    arrive(grid.children);
     showCandleHint();
   } catch (err) {
     console.error('[memoriam]', err);
