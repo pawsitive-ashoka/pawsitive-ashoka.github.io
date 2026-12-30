@@ -494,11 +494,11 @@ html[data-glide=photo] .img-lightbox{transition:none}
 .uses li,.rows>*,.jobs li,.details>div,.team-group h2{animation:wipe linear both;animation-timeline:view();animation-range:entry 0% entry 110%}
 .rows>*,.jobs li{animation-range:entry 0% cover 17%}
 @keyframes wipe{from{clip-path:inset(-8px 100% -8px -8px)}to{clip-path:inset(-8px)}}
-.cards>.card,.entry,.join>*,.who>*,.puppies>*,.wrap>h2,.fund-row,.story .pack-head,.story .dinner div>*{animation:lift linear backwards;animation-timeline:view();animation-range:entry 0% entry 90%}
+.cards>.card,.entry,.join>*,.who>*,.puppies>*,.wrap>h2,.fund-row{animation:lift linear backwards;animation-timeline:view();animation-range:entry 0% entry 90%}
 .cards>.card,.entry{animation-range:entry 0% cover 16%}
 .entry-photo img{animation:zoom linear both;animation-timeline:view();animation-range:entry 0% cover 55%}
 @keyframes zoom{from{scale:1.18}to{scale:1}}
-.photo-strip img,.story .dinner>img{animation:unveil linear both;animation-timeline:view();animation-range:entry 0% cover 32%}
+.photo-strip img{animation:unveil linear both;animation-timeline:view();animation-range:entry 0% cover 32%}
 .photo-strip img:nth-child(2){animation-range:entry 12% cover 40%} .photo-strip img:nth-child(3){animation-range:entry 24% cover 48%}
 @keyframes unveil{from{clip-path:inset(45% 0 0)}to{clip-path:inset(0)}}
 .fund-bar-fill{transform-origin:0 50%;animation:grow linear both;animation-timeline:view();animation-range:entry 0% cover 40%}

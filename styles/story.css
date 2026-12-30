@@ -124,7 +124,7 @@
 .story.live .count img{position:absolute;right:var(--gut);bottom:0;transform:translateY(100%)}
 
 .story.live .walk .stage{background:var(--sun)}
-.story.live .walk h2{position:absolute;z-index:3;padding-top:5svh}
+.story.live .walk h2{position:absolute;z-index:3;padding-top:5svh;transition:color .4s}
 .story.live .sky,.story.live .road,.story.live .lamp,.story.live .town{display:block}
 .story.live .sky,.story .sky .coral,.story .sky .plum{position:absolute;inset:0}
 .story .sky .coral{background:var(--coral);opacity:0} .story .sky .plum{background:var(--plum);opacity:0}
@@ -132,13 +132,13 @@
 .story .town{position:absolute;left:0;bottom:18svh;height:34svh;width:calc(34svh*8)}
 .story .town svg{display:block;width:100%;height:100%}
 .story .win{opacity:0}
-.story.live .track{position:absolute;inset:0 auto 0 0;width:500vw;display:flex}
-.story.live .stop{position:relative;width:100vw;display:block;padding:0;border:0;background:none}
+.story.live .track{position:absolute;inset:0 auto 0 0;width:500%;display:flex}
+.story.live .stop{position:relative;width:20%;display:block;padding:0;border:0;background:none}
 .story.live .say{position:absolute;left:var(--gut);top:13svh;padding:0;z-index:2;width:44vw}
 .story.live .say h3{font-size:min(20vw,46svh)}
 .story.live .stop img{position:absolute;z-index:2;right:9vw;bottom:13svh;max-width:none;max-height:none;margin:0;height:auto;width:min(38vw,66svh)}
 .story.live .s-buzo img{width:min(28vw,46svh)} .story.live .s-kaddu img{width:min(24vw,38svh);right:14vw} .story.live .s-boop img{width:min(40vw,72svh)}
-.story .road{position:absolute;left:-50vw;right:-50vw;bottom:0;height:18svh;background:#33303A;border-top:3.2svh solid #fff}
+.story .road{position:absolute;left:-10%;right:-10%;bottom:0;height:18svh;background:#33303A;border-top:3.2svh solid #fff}
 .story .road::before{content:'';position:absolute;inset:-3.2svh 0 auto;height:3.2svh;background:repeating-linear-gradient(90deg,var(--ink) 0 90px,#fff 90px 180px)}
 .story .road i{position:absolute;inset:-3.2svh 0 0;background:var(--plum);opacity:0}
 .story .lamp{position:absolute;right:5vw;bottom:16svh;width:12px;height:74svh;background:#6F6674;border-radius:6px 6px 0 0}
@@ -151,6 +151,45 @@
 .story.live .names a{color:#5D5066;transition:color .5s}
 .story.live .names .on{color:var(--pale)}
 .story.live .names .new{color:var(--lamp);transition-duration:.1s}
+
+/* Desktop: one composition for every screen. It is drawn in a 16:10 frame, as large as fits and centred;
+   --x is 1% of that frame's width and --edge the distance from the side of the screen to its margin.
+   Colours, road and skyline still fill the screen. Scenes that move things sideways
+   are as long as the screen is wide, not tall: about 1.2px of scrolling for each px the dogs travel, on any
+   screen. Shorter than that and they fly past on a wide one */
+@media(min-width:761px){
+.story.live{--x:min(1vw,1.6svh);--edge:calc(50% - 45*var(--x))}
+.story.live .opening{--u:calc(46.25*var(--x));height:calc(100svh + min(105vw,260svh))}
+.story.live .walk{height:calc(100svh + min(495vw,1200svh))}
+.story.live .lead{font-size:max(34px,5*var(--x))}
+.story.live .intro{left:var(--edge);width:calc(46*var(--x));font-size:max(24px,3.5*var(--x))}
+.story.live .vet h2{padding-inline:var(--edge);font-size:max(44px,7.4*var(--x))}
+
+.story.live .count .stage{padding-inline:var(--edge)}
+.story.live .count h2,.story.live .walk h2{font-size:max(20px,1.8*var(--x))}
+.story.live .count b{font-size:calc(26*var(--x))}
+.story.live .count em{font-size:max(22px,2.6*var(--x))}
+.story.live .count img{right:var(--edge);width:calc(38.75*var(--x))}
+
+.story.live .walk h2{left:var(--edge);padding-inline:0}
+.story.live .say{left:var(--edge);width:calc(44*var(--x))}
+.story.live .say h3{font-size:calc(20*var(--x))}
+.story.live .say p{font-size:max(20px,2.5*var(--x))}
+.story.live .say .at{font-size:max(17px,1.4*var(--x))}
+.story.live .stop img{right:calc(50% - 41*var(--x));width:calc(38*var(--x))}
+.story.live .s-buzo img{width:calc(28*var(--x))}
+.story.live .s-kaddu img{right:calc(50% - 36*var(--x));width:calc(23.75*var(--x))}
+.story.live .s-boop img{width:calc(40*var(--x))}
+.story .sky .sun{left:calc(50% + 8*var(--x));width:calc(21.25*var(--x));height:calc(21.25*var(--x))}
+.story.live .town{width:max(272svh,min(166vw,400svh))}   /* long enough to drift past without running out */
+.story .lamp{right:var(--edge);width:calc(.8*var(--x))}
+.story .lamp::before{width:calc(20*var(--x));height:calc(.7*var(--x))}
+.story .lamp::after{right:calc(16*var(--x));top:calc(.55*var(--x));width:calc(5*var(--x));height:var(--x)}
+.story .lamp i{top:calc(1.4*var(--x));right:calc(-8.5*var(--x));width:calc(54*var(--x))}
+
+.story.live .names .stage{padding-inline:var(--edge)}
+.story.live .names p{font-size:max(20px,3.75*var(--x))}
+}
 
 @media(max-width:760px){
 .story .opening{--u:min(59vw,60svh)}
