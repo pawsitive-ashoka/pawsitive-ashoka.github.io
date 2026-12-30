@@ -300,6 +300,23 @@ function initDogModals() {
   });
 }
 
+/** Open one dog's profile by name from anywhere on the site */
+let _pendingDog = null;
+async function showDog(name) {
+  _pendingDog = name;
+  await showPage('dogs');
+  openPendingDog();
+}
+
+/** Runs once the page is showing and again once the cards exist, whichever is later does the work */
+function openPendingDog() {
+  if (!_pendingDog || !document.getElementById('page-dogs').classList.contains('active')) return;
+  const card = [...document.querySelectorAll('#dogs-grid .dog-card')].find(c => c.dataset.name === _pendingDog);
+  if (!card) return;
+  _pendingDog = null;
+  card.click();
+}
+
 /** Build and wire the filter sidebar (called after dog cards are rendered) */
 function initDogFilters() {
   const grid = document.getElementById('dogs-grid');
@@ -552,6 +569,7 @@ async function loadDogs() {
     initDogModals();
     initMasonryResize();
     initDogFilters();
+    openPendingDog();
 
     if (errors.length) {
       const errDiv = document.createElement('div');
