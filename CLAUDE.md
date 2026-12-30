@@ -34,7 +34,7 @@ Push to `main` → `.github/workflows/deploy.yml`:
 **Content data flow:**
 - Dog profiles, team members, memorial entries: Markdown files with YAML frontmatter in `public/*/content/*.md`
 - Department pages: JSON files in `public/departments/*.json`
-- Gallery: images in `public/gallery/`, manifest at `public/gallery/manifest.json` (generated at deploy)
+- Gallery: images in `public/gallery/`, manifest at `public/gallery/manifest.json` (generated at deploy, with each file's display size in `sizes`). `gallery.js` adds tiles in batches to the shortest column, so tiles are not in photo order in the DOM: find one by `data-photo`
 - The JS files (`dogs.js`, `team.js`, etc.) fetch these files at runtime via `fetch()`
 
 **Homepage:** `pages/home.html` is a scroll-driven story, styled by `styles/story.css` (scoped to `.story`) and driven by `js/story.js`. `showPage()` starts and stops it. Dog names come from `names` in `public/dogs/manifest.json`; `showDog(name)` in `dogs.js` opens a profile from any page.
