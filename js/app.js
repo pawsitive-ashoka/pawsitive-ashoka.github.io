@@ -63,8 +63,9 @@ function openProfile(items, at, describe) {
     const { name, photos = [], facts = [], text = '', tags, night } = describe(items[at]);
     box.className = 'profile' + (night ? ' night' : '');
     box.setAttribute('aria-label', name);
+    // --n sizes the name so that its longest word fits the column
     box.innerHTML = `
-      <div class="profile-photo">${photos[0] ? `<img src="${esc(photos[0])}" alt="${esc(name)}">` : initials(name)}
+      <div class="profile-photo">${photos[0] ? `<img class="shot" src="${esc(photos[0])}" alt="${esc(name)}">` : initials(name).replace('class="', 'class="shot ')}
         ${photos.length > 1 ? `<div class="profile-thumbs">${photos.map((src, n) =>
           `<button aria-label="Photo ${n + 1}" aria-pressed="${!n}"><img src="${esc(src)}" alt=""></button>`).join('')}</div>` : ''}
       </div>
@@ -74,7 +75,7 @@ function openProfile(items, at, describe) {
           <button class="close">Close</button>
         </div>
         <div class="profile-text">
-          <h2 class="big">${esc(name)}</h2>
+          <h2 class="big" style="--n:${Math.max(...name.split(/\s+/).map(w => w.length))}">${esc(name)}</h2>
           ${facts.length ? `<dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
           ${text.split(/\n\s*\n/).filter(s => s.trim()).map(s => `<p>${esc(s)}</p>`).join('')}
           <div class="tags"></div>
@@ -82,7 +83,10 @@ function openProfile(items, at, describe) {
       </div>`;
     if (tags) box.querySelector('.tags').append(tags); else box.querySelector('.tags').remove();
     const img = box.querySelector('.profile-photo > img');
-    if (img) img.onerror = () => { img.onerror = () => { img.outerHTML = initials(name); }; _cldImgFallback(img); };
+    if (img) {
+      img.onload = () => img.classList.toggle('wide', img.naturalWidth > img.naturalHeight * 1.12);   // shown whole instead of cropped
+      img.onerror = () => { img.onerror = () => { img.outerHTML = initials(name).replace('class="', 'class="shot '); }; _cldImgFallback(img); };
+    }
     box.scrollTop = 0;
   };
 
