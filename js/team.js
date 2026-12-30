@@ -52,6 +52,7 @@ let _teamYear = null;
 async function showTeamYear(year) {
   _teamYear = year;
   const box = document.getElementById('team-content');
+  box.classList.add('changing');
   document.querySelectorAll('#team-years .year').forEach(b => b.setAttribute('aria-pressed', b.dataset.year === year));
 
   const groups = [];
@@ -68,6 +69,7 @@ async function showTeamYear(year) {
   // a plain list of names, for years that have one
   const names = await teamFile(year, 'members/members.md').then(r => r.text()).catch(() => '');
   if (_teamYear !== year) return;   // another year was picked while this one loaded
+  box.classList.remove('changing');
 
   const members = names.split('\n').map(l => l.replace(/^\d+\.\s*/, '').trim()).filter(Boolean);
   const people = groups.flatMap(g => g.people);
@@ -85,11 +87,15 @@ async function showTeamYear(year) {
       <p class="members">${members.map((n, i) => `<span>${esc(n)}${i < members.length - 1 ? ',' : '.'}</span>`).join(' ')}</p>
     </section>` : '');
 
+  arrive(box.querySelectorAll('.card, .members'));
+
   const readable = people.filter(hasProfile);
   box.onclick = e => {
     const card = e.target.closest('button.card');
     if (!card) return;
-    const dialog = openProfile(readable, [...box.querySelectorAll('button.card')].indexOf(card), p => ({
+    const cards = [...box.querySelectorAll('button.card')];   // same order as readable
+    const dialog = openProfile(readable, cards.indexOf(card), p => ({
+      card: cards[readable.indexOf(p)],
       name: p.name,
       photos: p.photos,
       facts: [['Role', p.role.replace('HoD', 'Head').replace(' · ', ', ')], ['Batch', p.batch]].filter(f => f[1]),

@@ -168,3 +168,16 @@
 .story .sky .sun{left:46vw;top:30svh;width:24svh;height:24svh}
 .story .town{height:24svh;width:calc(24svh*8)}
 }
+
+/* ---------- arriving on the homepage ---------- */
+/* the letters come up, the dog pops up between them, and then does what the sentence says.
+   These use translate and rotate; story.js moves the same pieces with transform, so the two add up */
+@media(prefers-reduced-motion:no-preference){
+.story .w,.story .g{animation:rise-letter .9s var(--out) backwards} .story .g{animation-delay:.08s}
+.story .wag img{animation:rise-letter .9s .2s var(--out) backwards,wag .42s 1.15s ease-in-out 3}
+.story .lead{animation:lift .7s .1s var(--out) backwards}
+@keyframes rise-letter{from{translate:0 110%}}
+.story .tile-photo img{transition:scale .4s var(--out)}
+@media(hover:hover){.story .tile:hover img{scale:1.05}}
+}
+.story .tile-photo img{transform-origin:50% 100%}

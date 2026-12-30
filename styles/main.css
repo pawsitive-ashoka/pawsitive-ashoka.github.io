@@ -10,7 +10,8 @@
 --gut:clamp(20px,5vw,72px);              /* space at the edge of the screen */
 --w:min(100vw,1440px);                   /* width big lettering is sized from */
 --pad:max(var(--gut),50vw - 720px + var(--gut));   /* side space that keeps content within 1440px */
---out:cubic-bezier(.2,.8,.2,1)}
+--out:cubic-bezier(.2,.8,.2,1);          /* arriving */
+--move:cubic-bezier(.77,0,.175,1)}       /* travelling from one place to another */
 
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
@@ -43,7 +44,7 @@ html::-webkit-scrollbar-thumb:hover{background:#FFD166}
 
 /* ---------- menu bar ---------- */
 /* app.js: clear over a page's header, .away while scrolling down, .solid once back up */
-body>nav{position:fixed;inset:0 var(--bar,0) auto 0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px var(--gut);color:var(--ink);transition:transform .25s ease-out}
+body>nav{position:fixed;inset:0 var(--bar,0) auto 0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px var(--gut);color:var(--ink);transition:transform .25s var(--out),background-color .2s,color .2s}
 body:has(.page.active .dark-top)>nav{color:#fff}
 body>nav.solid,body>nav.solid.solid{background:var(--ink);color:#fff}
 body>nav.away:not(:focus-within){transform:translateY(-100%)}
@@ -51,7 +52,11 @@ body>nav.away:not(:focus-within){transform:translateY(-100%)}
 .logo img{width:50px;height:50px;padding:5px;border-radius:50%;object-fit:contain;background:#fff}
 .nav-links{display:flex;align-items:center;gap:2px}
 .nav-link,.nav-donate{padding:11px 12px;border-radius:99px;font-size:16px;font-weight:600}
-.nav-link:hover,.nav-link.active{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+@media(min-width:1121px){
+.nav-link{position:relative}
+.nav-link::after{content:'';position:absolute;inset:auto 12px 7px;height:3px;background:currentColor;transform:scaleX(0);transform-origin:100% 50%;transition:transform .25s var(--out)}
+.nav-link:hover::after,.nav-link.active::after{transform:none;transform-origin:0 50%}
+}
 .nav-donate{margin-left:8px;padding:11px 24px;background:var(--ink);color:#fff}
 body:has(.page.active .dark-top)>nav .nav-donate,nav.solid .nav-donate{background:var(--sun);color:var(--ink)}
 .nav-donate:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
@@ -61,8 +66,10 @@ body:has(.page.active .dark-top)>nav .nav-donate,nav.solid .nav-donate{backgroun
 .hamburger.open span:nth-child(1){transform:rotate(45deg)} .hamburger.open span:nth-child(2){opacity:0} .hamburger.open span:nth-child(3){transform:rotate(-45deg)}
 @media(max-width:1120px){
 .hamburger{display:block}
-.nav-links{display:none;position:absolute;inset:100% 0 auto;flex-direction:column;align-items:stretch;max-height:calc(100svh - 78px);overflow:auto;padding:8px var(--gut) 24px;background:var(--ink);color:#fff}
-.nav-links.open{display:flex}
+.nav-links{display:none;position:absolute;inset:100% 0 auto;flex-direction:column;align-items:stretch;max-height:calc(100svh - 78px);overflow:auto;padding:8px var(--gut) 24px;background:var(--ink);color:#fff;clip-path:inset(0 0 100%);transition:clip-path .28s var(--out),display .28s allow-discrete}
+.nav-links.open{display:flex;clip-path:inset(0)}
+@starting-style{.nav-links.open{clip-path:inset(0 0 100%)}}
+.nav-link:hover,.nav-link.active{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
 body>nav:has(.nav-links.open){background:var(--ink);color:#fff;transform:none}
 .nav-link,.nav-donate{padding:12px 0;border-radius:0;font-size:20px}
 .nav-donate{margin:10px 0 0;padding:14px;border-radius:99px;text-align:center;background:var(--sun);color:var(--ink)}
@@ -95,10 +102,13 @@ body>nav:has(.nav-links.open){background:var(--ink);color:#fff;transform:none}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 30px;border-radius:99px;background:var(--ink);color:#fff;font-size:19px;font-weight:650;text-decoration:none}
 .btn:hover{text-decoration:underline;text-decoration-thickness:2px}
-.btn:active{transform:scale(.98)}
+.btn,.nav-donate,.dogs-filter-btn,.dogs-filter-chip span,.dogs-filter-toggle,.profile-bar button,.dept-entry-modal-close,.round,.vt-play-btn,.vt-enlarge-btn,.year,.story .give{transition:scale .16s var(--out),background-color .16s,color .16s}
+:is(.btn,.nav-donate,.dogs-filter-btn,.dogs-filter-chip span,.dogs-filter-toggle,.profile-bar button,.dept-entry-modal-close,.round,.vt-play-btn,.vt-enlarge-btn,.year,.story .give):active{scale:.96}
+@media(hover:hover){.round:hover,.video-tile:hover .vt-play-btn{scale:1.07}}
 .btn:disabled{opacity:.6;cursor:default}
 .btn.on-dark{background:var(--sun);color:var(--ink)}
-.link{font-size:20px;font-weight:650;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;padding:10px 0}
+.link{font-size:20px;font-weight:650;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;padding:10px 0;transition:text-underline-offset .2s var(--out)}
+.link:hover,.entry:hover .link,.band:hover .more{text-underline-offset:9px}
 
 /* photo cards for dogs and people */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--card,250px),calc(50% - 8px)),1fr));gap:44px 20px}
@@ -198,7 +208,7 @@ body:has(>nav.solid:not(.away)) .dogs-bar{top:78px}
 .band{position:relative;display:block;width:100%;min-height:max(400px,58svh);overflow:hidden;overflow:clip;padding:64px var(--pad);text-decoration:none}
 .band h2{position:relative;z-index:1;max-width:6.4em;font-size:calc(var(--w)*.1)}
 .band p{position:relative;z-index:1;max-width:19em;margin-top:24px;font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
-.band .more{display:inline-block;position:relative;z-index:1;margin-top:20px;font-size:20px;font-weight:650;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.band .more{display:inline-block;position:relative;z-index:1;margin-top:20px;font-size:20px;font-weight:650;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;transition:text-underline-offset .2s var(--out)}
 .pup{position:absolute;right:var(--pad);bottom:0;width:auto;height:min(82%,calc(var(--w)*.36));object-fit:contain;object-position:100% 100%;transform-origin:50% 100%;transition:transform .4s var(--out)}
 @media(hover:hover){.band:hover .pup{transform:scale(1.05)}}
 .band.night,.dept .top.night{font-family:var(--day)}
@@ -241,6 +251,7 @@ body:has(>nav.solid:not(.away)) .dogs-bar{top:78px}
 .year{font-size:clamp(52px,calc(var(--w)*.075),108px);color:#8A8790;padding:6px 0}
 .year[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.1em}
 .year:hover{color:var(--ink)}
+#team-content{transition:opacity .2s} #team-content.changing{opacity:.3}
 .team-group{padding:0 var(--pad) 96px}
 .team-group h2{margin-bottom:28px;padding-top:18px;border-top:4px solid var(--ink);font-size:26px;font-weight:700;letter-spacing:-.02em}
 .team-group h2::first-letter{text-transform:uppercase}
@@ -364,7 +375,8 @@ body:has(>nav.solid:not(.away)) .dogs-bar{top:78px}
 @media(max-width:860px){
 .profile{width:100vw;height:100dvh;overflow:auto}
 .profile[open]{display:block}
-.profile-photo>.shot{position:relative;height:auto;max-height:78svh} .profile-photo>.initials{height:46svh}
+.profile-photo:has(>.shot[style*=hidden]){min-height:46svh} .profile-photo>.shot{height:auto;max-height:78svh} .profile-photo>.initials{height:46svh}
+.profile-photo>.shot:not(:has(~.shot)){position:relative}
 .profile-side{display:block}
 .profile-bar{position:fixed;inset:0 0 auto;z-index:1;padding:12px;pointer-events:none}
 .profile-bar button,.profile.night .profile-bar button{background:var(--ink);color:#fff;pointer-events:auto}
@@ -375,8 +387,12 @@ body:has(>nav.solid:not(.away)) .dogs-bar{top:78px}
 /* ---------- photo viewer, video, department write-ups ---------- */
 .img-lightbox,.modal-bg,.dept-entry-modal-bg{display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:#0E0E10F2}
 .img-lightbox.open,.modal-bg.open,.dept-entry-modal-bg.open{display:flex}
+:is(.img-lightbox,.modal-bg,.dept-entry-modal-bg){opacity:0;transition:opacity .2s,display .2s allow-discrete}
+:is(.img-lightbox,.modal-bg,.dept-entry-modal-bg).open{opacity:1}
+:is(.img-lightbox,.modal-bg,.dept-entry-modal-bg):not(.open){pointer-events:none}
+@starting-style{:is(.img-lightbox,.modal-bg,.dept-entry-modal-bg).open{opacity:0}}
 .img-lightbox,.modal-bg{z-index:1300;color:#fff} .dept-entry-modal-bg{z-index:500}
-.lb-inner img{max-width:min(92vw,1500px);max-height:86svh;object-fit:contain;transition:opacity .15s}
+.lb-inner img{max-width:min(92vw,1500px);max-height:86svh;object-fit:contain}
 .lb-counter{margin-top:12px;text-align:center;font-weight:600}
 .round{position:fixed;z-index:1;display:grid;place-content:center;width:56px;height:56px;border-radius:50%;background:var(--sun);color:var(--ink)}
 .lb-prev{left:18px;top:calc(50% - 28px)} .lb-next{right:18px;top:calc(50% - 28px)} .lb-close,.modal-close{top:18px;right:18px}
@@ -414,18 +430,81 @@ body:has(>nav.solid:not(.away)) .dogs-bar{top:78px}
 }
 
 /* ---------- movement ---------- */
+/* Three ideas, used everywhere: things rise from below, lines draw left to right, and dogs wag.
+   Page changes and photos growing into profiles are view transitions, started by glide() in app.js. */
 @media(prefers-reduced-motion:no-preference){
-.top .pup,.top .lineup button,.about .top img{animation:rise .8s var(--out) both}
-.lineup button:nth-child(2n){animation-delay:.08s} .lineup button:nth-child(3n){animation-delay:.16s}
 @keyframes rise{from{translate:0 60%}}
-.lit .flame,.card:hover .flame{animation:flicker 1.6s ease-in-out infinite}
+@keyframes lift{from{translate:0 56px;opacity:0}}
+@keyframes title{from{translate:0 45%;clip-path:inset(0 -5% 100%)}to{translate:0 0;clip-path:inset(-10% -5% -25%)}}
+@keyframes settle{from{translate:calc(var(--dir,0)*28px) calc((1 - var(--dir,0)*var(--dir,0))*16px);opacity:0}}
+@keyframes wag{25%{rotate:-3deg}75%{rotate:3deg}}
 @keyframes flicker{0%,100%{scale:1 1}30%{scale:.92 1.08}60%{scale:1.05 .95}}
-.dept-entry-modal-bg.open .dept-entry-modal-box,.profile[open]{animation:sheet .3s var(--out)}
+
+/* a page arriving: title, then words, then the dog */
+.top h1,.legal header h1{animation:title .75s var(--out) backwards}
+.top-text,.donate .upi,.donate .top .small,.legal header p,.dept .back{animation:lift .6s .12s var(--out) backwards}
+.donate .qr,.team-photo{animation:lift .8s .18s var(--out) backwards}
+.top .pup,.top .lineup button,.about .top img{animation:rise .8s var(--out) backwards}
+.lineup button:nth-child(2n){animation-delay:.08s} .lineup button:nth-child(3n){animation-delay:.16s}
+.nav-links.open>*{--dir:0;animation:settle .3s var(--out) backwards}
+.nav-links.open>:nth-child(n+4){animation-delay:.04s} .nav-links.open>:nth-child(n+7){animation-delay:.08s}
+
+/* small things that appear */
+.form-success,.form-error:not(:empty),#custom-subject-group,.dogs-no-results,.dogs-filter-badge{animation:settle .3s var(--out)}
+
+/* dogs wag when you point at them */
+.lineup img{transform-origin:50% 100%}
+@media(hover:hover){.lineup button:hover img{animation:wag .42s ease-in-out 2}}
+.lit .flame,.card:hover .flame{animation:flicker 1.6s ease-in-out infinite}
+
+/* pop-ups */
 @keyframes sheet{from{translate:0 40px;opacity:0}}
-/* black rules draw across as they scroll in, like the homepage */
+@keyframes sheet-out{to{translate:0 24px;opacity:0}}
+@keyframes fade{from{opacity:0}}
+@keyframes fade-out{to{opacity:0}}
+.dept-entry-modal-bg.open .dept-entry-modal-box,.video-modal-box,.profile[open]{animation:sheet .32s var(--out)}
+.profile[open]::backdrop{animation:fade .25s}
+.profile.glided,.profile.glided::backdrop{animation:none}      /* its photo grew out of a card instead */
+.profile.leaving{animation:sheet-out .18s ease-out forwards!important}
+.profile.leaving::backdrop{animation:fade-out .18s forwards!important}
+.profile-text>*{animation:settle .38s var(--out) backwards}
+.profile-text>:nth-child(2){animation-delay:.04s} .profile-text>:nth-child(n+3){animation-delay:.08s}
+
+/* one page wipes up over the last; the menu stays where it is */
+html[data-glide=page] body>nav:not(:has(.nav-links.open)){view-transition-name:menu}   /* an open phone menu gets covered with the old page */
+html[data-glide=page] .nav-links{transition:none}
+html[data-glide=page]::view-transition-group(menu){z-index:2}
+html[data-glide=page]::view-transition-old(root){animation:page-out .55s var(--move) both;mix-blend-mode:normal}
+html[data-glide=page]::view-transition-new(root){animation:page-in .55s var(--move) both;mix-blend-mode:normal}
+@keyframes page-out{to{translate:0 -14%}}
+@keyframes page-in{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}
+html[data-glide=page]::view-transition-group(glide){z-index:1;animation-duration:.65s;animation-timing-function:var(--move)}
+
+/* a photo growing out of its card, and back */
+html[data-glide=photo]::view-transition-group(glide){animation-duration:.4s;animation-timing-function:var(--out)}
+html[data-glide=photo]::view-transition-old(glide),html[data-glide=photo]::view-transition-new(glide){width:100%;height:100%;object-fit:cover;animation-duration:.25s}
+html[data-glide=photo]::view-transition-old(root),html[data-glide=photo]::view-transition-new(root){animation-duration:.25s}
+html[data-glide=photo] .img-lightbox{transition:none}
+
+/* as you scroll, in browsers that can; the rest show everything in place */
 @supports(animation-timeline:view()){
-.uses li{animation:wipe linear both;animation-timeline:view();animation-range:entry 0% entry 110%}
+/* black rules draw across, like the homepage. The -8px leaves room for focus outlines */
+.uses li,.rows>*,.jobs li,.details>div,.team-group h2{animation:wipe linear both;animation-timeline:view();animation-range:entry 0% entry 110%}
+.rows>*,.jobs li{animation-range:entry 0% cover 17%}
+@keyframes wipe{from{clip-path:inset(-8px 100% -8px -8px)}to{clip-path:inset(-8px)}}
+.cards>.card,.entry,.join>*,.who>*,.puppies>*,.wrap>h2,.fund-row,.story .pack-head,.story .dinner div>*{animation:lift linear backwards;animation-timeline:view();animation-range:entry 0% entry 90%}
+.cards>.card,.entry{animation-range:entry 0% cover 16%}
+.entry-photo img{animation:zoom linear both;animation-timeline:view();animation-range:entry 0% cover 55%}
+@keyframes zoom{from{scale:1.18}to{scale:1}}
+.photo-strip img,.story .dinner>img{animation:unveil linear both;animation-timeline:view();animation-range:entry 0% cover 32%}
+.photo-strip img:nth-child(2){animation-range:entry 12% cover 40%} .photo-strip img:nth-child(3){animation-range:entry 24% cover 48%}
+@keyframes unveil{from{clip-path:inset(45% 0 0)}to{clip-path:inset(0)}}
+.fund-bar-fill{transform-origin:0 50%;animation:grow linear both;animation-timeline:view();animation-range:entry 0% cover 40%}
+@keyframes grow{from{scale:0 1}to{scale:1 1}}
+/* big statements ink in from the top line down */
+.about .statement,.team .statement{color:transparent;background:linear-gradient(var(--ink) 47%,#0E0E1059 53%) 0 100%/100% 210% no-repeat;-webkit-background-clip:text;background-clip:text;animation:ink linear both;animation-timeline:view();animation-range:cover 8% cover 46%}
+@keyframes ink{from{background-position:0 100%}to{background-position:0 0}}
 .band .pup{animation:rise linear both;animation-timeline:view();animation-range:entry 20% entry 100%}
-@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@media(hover:hover){.band:hover .pup{animation:rise linear both,wag .42s ease-in-out 2;animation-timeline:view(),auto;animation-range:entry 20% entry 100%,normal}}
 }}
-@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){*,::before,::after,::backdrop{transition-duration:.01ms!important}}

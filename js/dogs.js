@@ -195,14 +195,16 @@ function initDogProfiles() {
     if (!card) return;
     let cards = [...grid.querySelectorAll('.dog-card:not([hidden])')];
     if (!cards.includes(card)) cards = [...grid.querySelectorAll('.dog-card')];
-    openProfile(cards, cards.indexOf(card), ({ dataset: d }) => {
+    openProfile(cards, cards.indexOf(card), card => {
+      const d = card.dataset;
       const health = [d.sterilized === 'true' && 'Sterilised', d.vaccinated === 'true' && 'Vaccinated'].filter(Boolean);
       return {
         name: d.name,
         photos: d.image ? [d.image] : [],
         facts: [...dogFacts(d.breed), ...(health.length ? [['Health', health.join(', ').replace(', V', ', v')]] : [])],
         text: d.body,
-        tags: tagLine(d.tags)
+        tags: tagLine(d.tags),
+        card
       };
     });
   };
@@ -217,7 +219,8 @@ async function showDog(name) {
 }
 
 /** Runs once the page is showing and again once the cards exist, whichever is later does the work */
-function openPendingDog() {
+async function openPendingDog() {
+  await _glide?.finished.catch(() => {});   // let the page finish turning first
   if (!_pendingDog || !document.getElementById('page-dogs').classList.contains('active')) return;
   const cards = [...document.querySelectorAll('#dogs-grid .dog-card')];
   if (!cards.length) return;
@@ -477,6 +480,7 @@ async function loadDogs() {
     initDogSearch();
     initDogProfiles();
     initDogFilters();
+    arrive(grid.children);
     openPendingDog();
 
     if (errors.length) {
