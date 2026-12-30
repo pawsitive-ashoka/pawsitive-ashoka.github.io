@@ -46,6 +46,8 @@ The homepage is a story that plays as you scroll: morning at the top, night at t
 
 - **The names and the count update by themselves** from `public/dogs/content/`. Locally, run `node .github/scripts/rebuild-manifests.js` after adding a dog.
 - **Dogs shown on the page are picked by hand.** `data-dog` must match the dog's `name` exactly, because clicking them opens that profile. If a featured dog moves to In Memoriam, swap them out here too.
+- **Every desktop shows the same picture.** Above 760px, sizes and positions in the story use `--x`, 1% of a 16:10 frame that fits the screen, and `--edge`, its left and right margin. Use them instead of `vw` or `px` when you add something, or it will drift on large and ultrawide screens. They are under "Desktop" in `styles/story.css`.
+- **To make a scene slower or faster,** change its height under "live" or "Desktop" in `styles/story.css`. Taller is slower. The opening and the dog walk are set in `vw`, so they feel the same on wide and narrow screens.
 - Visitors with Reduce Motion turned on get the same page without the scrolling effects. Check both when you change the layout.
 
 ---
