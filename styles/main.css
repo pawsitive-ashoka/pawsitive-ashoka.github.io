@@ -332,21 +332,24 @@ body:has(>nav.solid:not(.away)) .dogs-bar{top:78px}
 /* ---------- profile of a dog or a person (openProfile in app.js) ---------- */
 .profile{width:min(1240px,calc(100vw - 48px));max-width:none;height:min(800px,calc(100dvh - 48px));max-height:none;margin:auto;border:0;background:var(--sun);color:var(--ink);overflow:hidden}
 .profile::backdrop{background:#0E0E10D9}
-.profile[open]{display:grid;grid-template-columns:auto minmax(0,1fr)}
-.profile-photo{position:relative;height:100%;min-height:0;min-width:min(38vw,440px);max-width:56vw;background:#0E0E101A}
-.profile-photo>img{width:100%;height:100%;object-fit:cover}
-.profile-photo>.initials{display:grid;place-content:center;height:100%;font-size:200px;font-weight:800;font-stretch:75%}
-.profile-thumbs{position:absolute;left:14px;bottom:14px;display:flex;gap:8px}
+.profile[open]{display:grid;grid-template-columns:minmax(0,5fr) minmax(360px,4fr)}   /* the same for every photo, so nothing jumps on Next */
+.profile{--mat:var(--ink)}   /* behind photos too wide to fill the space */
+.profile-photo{position:relative;min-height:0;overflow:hidden;background:var(--mat)}
+.profile-photo>.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--mat)}
+.profile-photo>.shot.wide{object-fit:contain}
+.profile-photo>.initials{display:grid;place-content:center;background:#E6A000;font-size:200px;font-weight:800;font-stretch:75%}
+.profile-thumbs{position:absolute;z-index:1;left:14px;bottom:14px;display:flex;gap:8px}
 .profile-thumbs button{width:64px;height:64px;border:3px solid #fff}
 .profile-thumbs button[aria-pressed=true]{border-color:var(--sun)}
 .profile-thumbs img{width:100%;height:100%;object-fit:cover}
-.profile-side{display:flex;flex-direction:column;min-height:0}
-.profile-bar{display:flex;justify-content:flex-end;gap:8px;padding:16px 20px 0}
+.profile-side{display:flex;flex-direction:column;min-width:0;min-height:0}
+.profile-bar{display:flex;flex:none;justify-content:flex-end;gap:4px;padding:16px 20px 0 26px}
+.profile-bar .close{margin-left:auto}
 .profile-bar button{min-width:48px;height:48px;padding:0 14px;border-radius:99px;font-size:17px;font-weight:650}
 .profile-bar button:hover{background:#0E0E101F}
 .profile-bar .close{background:var(--ink);color:#fff;padding:0 22px} .profile-bar .close:hover{background:#333038}
-.profile-text{flex:1;overflow:auto;overscroll-behavior:contain;padding:20px 40px 44px}
-.profile h2{font-size:clamp(68px,8.4vw,132px);overflow-wrap:anywhere}
+.profile-text{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;container-type:inline-size;padding:28px 40px 44px}
+.profile h2{font-size:clamp(40px,calc(100cqi/var(--n)/var(--letter,.5)),132px);overflow-wrap:break-word}   /* --n: letters in the longest word */
 .profile dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px 24px;margin:28px 0;padding:16px 0 18px;border-block:4px solid var(--ink)}
 .profile dt{font-size:16px;font-weight:500}
 .profile dd{font-size:20px;font-weight:700;line-height:1.25}
@@ -354,19 +357,19 @@ body:has(>nav.solid:not(.away)) .dogs-bar{top:78px}
 .profile-text h2+p{margin-top:28px}
 .profile-text p+p{margin-top:1em}
 .profile .tags{margin-top:24px;font-size:20px;font-weight:700;line-height:1.35;max-width:32em}
-.profile.night{color-scheme:dark;background:var(--plum);color:var(--pale);font-family:var(--eve)}
+.profile.night{--mat:var(--dusk);--letter:.56;color-scheme:dark;background:var(--plum);color:var(--pale);font-family:var(--eve)}
 .profile.night h2{font-stretch:100%;font-weight:300;letter-spacing:-.035em;line-height:.95}
 .profile.night dl{border-width:1px;border-color:#6B5C74} .profile.night dt{color:var(--mist)} .profile.night dd,.profile.night .tags{font-weight:400;font-size:21px} .profile.night .tags{color:var(--lamp)}
 .profile.night .profile-bar button:hover{background:#F3EDF01F} .profile.night .profile-bar .close{background:var(--lamp);color:var(--plum)}
 @media(max-width:860px){
 .profile{width:100vw;height:100dvh;overflow:auto}
 .profile[open]{display:block}
-.profile-photo{height:auto;max-width:none} .profile-photo>img{height:auto;max-height:78svh} .profile-photo>.initials{height:46svh}
+.profile-photo>.shot{position:relative;height:auto;max-height:78svh} .profile-photo>.initials{height:46svh}
 .profile-side{display:block}
 .profile-bar{position:fixed;inset:0 0 auto;z-index:1;padding:12px;pointer-events:none}
 .profile-bar button,.profile.night .profile-bar button{background:var(--ink);color:#fff;pointer-events:auto}
 .profile-text{overflow:visible;padding:28px var(--gut) 56px}
-.profile h2{font-size:clamp(68px,21vw,150px)}
+.profile h2{font-size:clamp(40px,calc(100cqi/var(--n)/var(--letter,.5)),150px)}
 }
 
 /* ---------- photo viewer, video, department write-ups ---------- */
