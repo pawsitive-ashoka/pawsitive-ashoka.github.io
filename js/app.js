@@ -132,9 +132,15 @@ function _cldImgFallback(img) {
 
 /* ── Shared scroll-lock utility (used by all modals) ── */
 function lockScroll() {
+  // .locked puts a border where the scroll bar was, so nothing shifts sideways
+  const bar = innerWidth - document.documentElement.clientWidth;
+  if (bar) document.documentElement.style.setProperty('--bar', bar + 'px');
+  document.body.classList.add('locked');
   document.body.style.overflow = 'hidden';
 }
 function unlockScroll() {
+  document.body.classList.remove('locked');
+  document.documentElement.style.removeProperty('--bar');
   document.body.style.overflow = '';
   document.body.classList.add('scroll-unlocked');
   setTimeout(() => document.body.classList.remove('scroll-unlocked'), 200);
