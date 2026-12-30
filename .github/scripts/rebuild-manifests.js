@@ -39,11 +39,13 @@ function rebuildDogs() {
   const sorted = files
     .map(f => {
       const meta = parseFrontmatter(fs.readFileSync(path.join(dir, f), 'utf8'));
-      return { f, order: parseInt(meta.order || '999', 10), name: (meta.name || f).toLowerCase() };
+      return { f, order: parseInt(meta.order || '999', 10), name: (meta.name || f).toLowerCase(),
+               label: (meta.name || 'Dog').replace(meta.nameEmoji || '', '').trim() };
     })
     .sort((a, b) => a.order !== b.order ? a.order - b.order : a.name.localeCompare(b.name));
 
-  write('public/dogs/manifest.json', { dogs: sorted.map(d => d.f) });
+  // names: shown on the homepage without loading every profile
+  write('public/dogs/manifest.json', { dogs: sorted.map(d => d.f), names: sorted.map(d => d.label) });
   console.log(`  dogs: ${sorted.length} entries`);
 }
 
