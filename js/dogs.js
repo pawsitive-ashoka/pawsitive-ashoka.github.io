@@ -1,12 +1,5 @@
 /* ─── dogs.js ─── load & render dog cards from public/dogs/*.md ─── */
-/* Shared utilities (parseFrontmatter, esc, setCardSpan, CARD_GRID_ROW_UNIT)
-   are defined in app.js which loads first. */
-
-/** Pick a background gradient for the card illustration area */
-function getIllustrationBg(meta) {
-  const dark = document.documentElement.dataset.theme === 'dark';
-  return dark ? (meta.bgDark || '') : (meta.bgLight || '');
-}
+/* Shared utilities (parseFrontmatter, esc, plain, openProfile) are in app.js. */
 
 /**
  * Calculate a dog's age from a birth year (YYYY).
@@ -97,42 +90,31 @@ const filterState = {
   ageMax: 9999
 };
 
-/** Build compact tile HTML for a single dog */
+/** Photo card for one dog; its data-* feed the filters and the profile */
 function buildDogCard(meta, body) {
   // Auto-update age in the breed field using the born: year from frontmatter
   if (meta.breed) {
     meta.breed = meta.breed.replace(/~?\d+\s*(?:yrs?|months?)/, calcAge(meta.born));
   }
-  const rawName = meta.name || 'Dog';
-  const nameEmoji = meta.nameEmoji || '';
-  const displayName = rawName.replace(nameEmoji, '').trim();
+  const name = plain((meta.name || 'Dog').replace(meta.nameEmoji || '', ''));
+  const place = parseLocation(meta.breed);
 
-  const searchText = [rawName, meta.breed, meta.tags].join(' ').toLowerCase();
-  const bg = getIllustrationBg(meta);
-
-  const photoArea = meta.image
-    ? `<div class="dog-tile-photo"><img src="${meta.image}" alt="${esc(rawName)}" class="dog-photo" loading="lazy"></div>`
-    : `<div class="dog-tile-emoji" style="background:${bg}"><span class="dog-emoji-big">${meta.emoji || '🐕'}</span></div>`;
-
-  return `<div class="dog-card"
-      data-search="${esc(searchText)}"
-      data-name="${esc(displayName)}"
-      data-name-emoji="${esc(nameEmoji)}"
+  return `<button class="card dog-card"
+      data-search="${esc([meta.name, meta.breed, meta.tags].join(' ').toLowerCase())}"
+      data-name="${esc(name)}"
       data-breed="${esc(meta.breed)}"
-      data-body="${esc(body)}"
+      data-body="${esc(body).replace(/ {2,}/g, '\n\n')}"
       data-tags="${esc(meta.tags)}"
       data-image="${esc(meta.image)}"
-      data-emoji="${esc(meta.emoji || '🐕')}"
-      data-bg-light="${esc(meta.bgLight)}"
-      data-bg-dark="${esc(meta.bgDark)}"
       data-sterilized="${esc(meta.sterilized || '')}"
       data-vaccinated="${esc(meta.vaccinated || '')}"
-      data-location="${esc(toGeneralLocation(parseLocation(meta.breed)))}"
+      data-location="${esc(toGeneralLocation(place))}"
       data-gender="${esc(parseGender(meta.breed))}"
       data-age-months="${calcAgeMonths(meta.born)}">
-    ${photoArea}
-    <div class="dog-tile-name">${esc(displayName)}</div>
-  </div>`;
+    <span class="card-photo">${meta.image ? `<img src="${esc(meta.image)}" alt="" loading="lazy" onerror="_cldImgError(this)">` : initials(name)}</span>
+    <span class="card-name">${esc(name)}</span>
+    <span class="card-note">${esc(place)}</span>
+  </button>`;
 }
 
 /** Fetch a single dog markdown file and return parsed data */
@@ -140,48 +122,6 @@ async function fetchDog(filename) {
   const res = await fetch('public/dogs/content/' + filename);
   if (!res.ok) throw new Error('Could not load ' + filename);
   return parseFrontmatter(await res.text());
-}
-
-/** Apply the image's natural aspect-ratio to its container, then recalc masonry span */
-function applyDogOrientation(img) {
-  const w = img.naturalWidth;
-  const h = img.naturalHeight;
-  if (!w || !h) return;
-  const container = img.closest('.dog-tile-photo');
-  const card      = img.closest('.dog-card');
-  if (container) container.style.aspectRatio = `${w} / ${h}`;
-  if (card) {
-    card.dataset.orientation = w >= h ? 'landscape' : 'portrait';
-    // Double-RAF: 1st frame commits the new aspectRatio style to layout,
-    // 2nd frame measures the fully-settled height.
-    requestAnimationFrame(() => requestAnimationFrame(() => setCardSpan(card)));
-  }
-}
-
-/** Watch the grid for width changes and recalculate all spans */
-function initMasonryResize() {
-  const grid = document.getElementById('dogs-grid');
-  if (!grid || !window.ResizeObserver) return;
-  const ro = new ResizeObserver(() => {
-    grid.querySelectorAll('.dog-card').forEach(setCardSpan);
-  });
-  ro.observe(grid);
-}
-
-/** Attach load/error listeners to all .dog-photo images (handles cached images too) */
-function initDogPhotos() {
-  document.querySelectorAll('.dog-photo').forEach(img => {
-    if (img.complete && img.naturalWidth > 0) {
-      applyDogOrientation(img);
-      img.classList.add('loaded');
-    } else {
-      img.addEventListener('load', () => {
-        applyDogOrientation(img);
-        img.classList.add('loaded');
-      });
-      img.addEventListener('error', () => { _cldImgError(img); });
-    }
-  });
 }
 
 /** Returns true if a card should be visible given the current query + filterState */
@@ -217,19 +157,16 @@ function applyFilters() {
   const total = grid.querySelectorAll('.dog-card').length;
   grid.querySelectorAll('.dog-card').forEach(card => {
     const show = computeVisibility(card, q);
-    card.classList.toggle('dog-card-hidden', !show);
+    card.hidden = !show;
     if (show) visible++;
   });
   if (visible === 0) {
-    const msg = document.createElement('div');
-    msg.className = 'dogs-no-results';
-    msg.textContent = 'no dogs match the current filters 🐾';
+    const msg = document.createElement('p');
+    msg.className = 'dogs-no-results status';
+    msg.textContent = 'No dogs match. Try another name, or clear the filters.';
     grid.appendChild(msg);
   }
   if (countEl) countEl.textContent = visible === total ? `${total} dogs` : `${visible} of ${total}`;
-  requestAnimationFrame(() => {
-    grid.querySelectorAll('.dog-card:not(.dog-card-hidden)').forEach(setCardSpan);
-  });
 }
 
 /** Wire up the search input to call the unified applyFilters */
@@ -244,60 +181,50 @@ function initDogSearch() {
   input.addEventListener('search', applyFilters); // Chrome fires 'search' when × is clicked
 }
 
-/** Open a full-detail modal when a tile is clicked */
-function initDogModals() {
-  const grid = document.getElementById('dogs-grid');
-  if (!grid) return;
+/** "⚡ energetic, 👑 pack leader" → "Energetic, pack leader" */
+function tagLine(tags) {
+  const s = (tags || '').split(',').map(plain).filter(Boolean).join(', ');
+  return s && s[0].toUpperCase() + s.slice(1);
+}
 
-  grid.addEventListener('click', e => {
+/** Clicking a card opens that dog's profile; Next and Previous follow the current filters */
+function initDogProfiles() {
+  const grid = document.getElementById('dogs-grid');
+  grid.onclick = e => {
     const card = e.target.closest('.dog-card');
     if (!card) return;
+    let cards = [...grid.querySelectorAll('.dog-card:not([hidden])')];
+    if (!cards.includes(card)) cards = [...grid.querySelectorAll('.dog-card')];
+    openProfile(cards, cards.indexOf(card), ({ dataset: d }) => {
+      const health = [d.sterilized === 'true' && 'Sterilised', d.vaccinated === 'true' && 'Vaccinated'].filter(Boolean);
+      return {
+        name: d.name,
+        photos: d.image ? [d.image] : [],
+        facts: [...dogFacts(d.breed), ...(health.length ? [['Health', health.join(', ').replace(', V', ', v')]] : [])],
+        text: d.body,
+        tags: tagLine(d.tags)
+      };
+    });
+  };
+}
 
-    const dark = document.documentElement.dataset.theme === 'dark';
-    const bg = dark ? (card.dataset.bgDark || '') : (card.dataset.bgLight || '');
+/** Open one dog's profile by name from anywhere on the site */
+let _pendingDog = null;
+async function showDog(name) {
+  _pendingDog = name;
+  await showPage('dogs');
+  openPendingDog();
+}
 
-    const tags = (card.dataset.tags || '')
-      .split(',')
-      .map(t => t.trim())
-      .filter(Boolean)
-      .map(t => `<span class="dog-modal-tag">${t}</span>`)
-      .join('');
-
-    const photoSection = card.dataset.image
-      ? `<div class="dog-modal-photo"><img src="${card.dataset.image}" alt="${card.dataset.name}" style="opacity:0;transition:opacity 0.3s" onload="this.style.opacity=1" onerror="_cldImgError(this)"></div>`
-      : `<div class="dog-modal-emoji" style="background:${bg}"><span style="font-size:7rem">${card.dataset.emoji || '🐕'}</span></div>`;
-
-    const statusBadges = [];
-    if (card.dataset.sterilized === 'true') statusBadges.push('<span class="dog-status-badge dog-status-sterilized">✅ sterilized</span>');
-    if (card.dataset.vaccinated === 'true') statusBadges.push('<span class="dog-status-badge dog-status-vaccinated">💉 vaccinated</span>');
-    const statusHtml = statusBadges.length ? `<div class="dog-modal-status">${statusBadges.join('')}</div>` : '';
-
-    const overlay = document.createElement('div');
-    overlay.className = 'dog-modal-overlay';
-    overlay.innerHTML = `
-      <div class="dog-modal" role="dialog" aria-modal="true">
-        <button class="dog-modal-close" aria-label="Close">✕</button>
-        ${photoSection}
-        <div class="dog-modal-body">
-          <div class="dog-modal-name">${card.dataset.name} <span>${card.dataset.nameEmoji || ''}</span></div>
-          <div class="dog-modal-breed">${card.dataset.breed || ''}</div>
-          ${statusHtml}
-          <p class="dog-modal-desc">${card.dataset.body || ''}</p>
-          <div class="dog-modal-tags">${tags}</div>
-        </div>
-      </div>`;
-
-    document.body.appendChild(overlay);
-    lockScroll();
-
-    const ac = new AbortController();
-    const close = () => { overlay.remove(); unlockScroll(); ac.abort(); };
-    overlay.querySelector('.dog-modal-close').addEventListener('click', close);
-    overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') close();
-    }, { signal: ac.signal });
-  });
+/** Runs once the page is showing and again once the cards exist, whichever is later does the work */
+function openPendingDog() {
+  if (!_pendingDog || !document.getElementById('page-dogs').classList.contains('active')) return;
+  const cards = [...document.querySelectorAll('#dogs-grid .dog-card')];
+  if (!cards.length) return;
+  const want = _pendingDog.trim().toLowerCase(), name = c => c.dataset.name.toLowerCase();
+  _pendingDog = null;
+  // team bios sometimes use a short form of a dog's name
+  (cards.find(c => name(c) === want) || cards.find(c => name(c).startsWith(want)) || cards.find(c => name(c).includes(want)))?.click();
 }
 
 /** Build and wire the filter sidebar (called after dog cards are rendered) */
@@ -343,50 +270,50 @@ function initDogFilters() {
     <div class="dogs-filter-backdrop" id="dogs-filter-backdrop"></div>
     <aside class="dogs-filter-panel" id="dogs-filter-panel" aria-label="Filter dogs">
       <div class="dogs-filter-header">
-        <span class="dogs-filter-title">filters</span>
-        <button class="dogs-filter-close" id="dogs-filter-close" aria-label="Close filters">✕</button>
+        <h2 class="dogs-filter-title big">Filter</h2>
+        <button class="btn" id="dogs-filter-close">Show dogs</button>
       </div>
       <div class="dogs-filter-body">
         <div class="dogs-filter-section">
-          <div class="dogs-filter-label">location</div>
+          <div class="dogs-filter-label">Where</div>
           <div class="dogs-filter-chips" id="filter-locations">${locationChips}</div>
         </div>
         <div class="dogs-filter-section">
-          <div class="dogs-filter-label">gender</div>
+          <div class="dogs-filter-label">Sex</div>
           <div class="dogs-filter-toggle-group" id="filter-gender">
-            <button class="dogs-filter-toggle active" data-val="all">all</button>
-            <button class="dogs-filter-toggle" data-val="female">♀ female</button>
-            <button class="dogs-filter-toggle" data-val="male">♂ male</button>
+            <button class="dogs-filter-toggle active" data-val="all">All</button>
+            <button class="dogs-filter-toggle" data-val="female">Female</button>
+            <button class="dogs-filter-toggle" data-val="male">Male</button>
           </div>
         </div>
         <div class="dogs-filter-section">
-          <div class="dogs-filter-label">age</div>
+          <div class="dogs-filter-label">Age</div>
           <div class="dogs-age-slider-wrap">
             <div class="dogs-age-track"><div class="dogs-age-fill" id="dogs-age-fill"></div></div>
-            <input type="range" id="age-min" class="dogs-age-range" min="${dataMin}" max="${dataMax}" value="${dataMin}" step="1">
-            <input type="range" id="age-max" class="dogs-age-range" min="${dataMin}" max="${dataMax}" value="${dataMax}" step="1">
+            <input type="range" id="age-min" aria-label="Youngest age" class="dogs-age-range" min="${dataMin}" max="${dataMax}" value="${dataMin}" step="1">
+            <input type="range" id="age-max" aria-label="Oldest age" class="dogs-age-range" min="${dataMin}" max="${dataMax}" value="${dataMax}" step="1">
           </div>
-          <div class="dogs-age-label" id="dogs-age-label">${fmtAge(dataMin)} → ${fmtAge(dataMax)}</div>
+          <div class="dogs-age-label" id="dogs-age-label">${fmtAge(dataMin)} to ${fmtAge(dataMax)}</div>
         </div>
         <div class="dogs-filter-section">
-          <div class="dogs-filter-label">sterilisation</div>
+          <div class="dogs-filter-label">Sterilised</div>
           <div class="dogs-filter-toggle-group" id="filter-sterilized">
-            <button class="dogs-filter-toggle active" data-val="all">all (confirmed &amp; unconfirmed)</button>
-            <button class="dogs-filter-toggle" data-val="yes">yes</button>
-            <button class="dogs-filter-toggle" data-val="no">not confirmed</button>
+            <button class="dogs-filter-toggle active" data-val="all">All</button>
+            <button class="dogs-filter-toggle" data-val="yes">Yes</button>
+            <button class="dogs-filter-toggle" data-val="no">Not confirmed</button>
           </div>
         </div>
         <div class="dogs-filter-section">
-          <div class="dogs-filter-label">vaccination</div>
+          <div class="dogs-filter-label">Vaccinated</div>
           <div class="dogs-filter-toggle-group" id="filter-vaccinated">
-            <button class="dogs-filter-toggle active" data-val="all">all (confirmed &amp; unconfirmed)</button>
-            <button class="dogs-filter-toggle" data-val="yes">yes</button>
-            <button class="dogs-filter-toggle" data-val="no">not confirmed</button>
+            <button class="dogs-filter-toggle active" data-val="all">All</button>
+            <button class="dogs-filter-toggle" data-val="yes">Yes</button>
+            <button class="dogs-filter-toggle" data-val="no">Not confirmed</button>
           </div>
         </div>
       </div>
       <div class="dogs-filter-footer">
-        <button class="dogs-filter-clear" id="dogs-filter-clear">clear all filters</button>
+        <button class="link" id="dogs-filter-clear">Clear all filters</button>
       </div>
     </aside>`;
 
@@ -397,12 +324,14 @@ function initDogFilters() {
   const openSidebar = () => {
     getPanel().classList.add('open');
     getBackdrop().classList.add('open');
+    document.getElementById('dogs-filter-close').focus({ focusVisible: false });
     lockScroll();
   };
 
   const closeSidebar = () => {
     getPanel().classList.remove('open');
     getBackdrop().classList.remove('open');
+    filterBtn.focus({ preventScroll: true });
     unlockScroll();
   };
 
@@ -424,7 +353,7 @@ function initDogFilters() {
 
   const updateAgeLabel = () => {
     const el = document.getElementById('dogs-age-label');
-    if (el) el.textContent = `${fmtAge(filterState.ageMin)} → ${fmtAge(filterState.ageMax)}`;
+    if (el) el.textContent = `${fmtAge(filterState.ageMin)} to ${fmtAge(filterState.ageMax)}`;
   };
 
   const updateSliderTrack = () => {
@@ -531,8 +460,6 @@ async function loadDogs() {
   const grid = document.getElementById('dogs-grid');
   if (!grid) return;
 
-  grid.innerHTML = '<div class="dogs-loading">🐾 loading the pack…</div>';
-
   try {
     const manifestRes = await fetch('public/dogs/manifest.json');
     if (!manifestRes.ok) throw new Error('manifest not found');
@@ -547,26 +474,19 @@ async function loadDogs() {
     const errors = results.filter(r => r.status === 'rejected');
 
     grid.innerHTML = cards.join('');
-    initDogPhotos();
     initDogSearch();
-    initDogModals();
-    initMasonryResize();
+    initDogProfiles();
     initDogFilters();
+    openPendingDog();
 
     if (errors.length) {
-      const errDiv = document.createElement('div');
-      errDiv.className = 'dogs-error';
-      errDiv.textContent = `⚠️ ${errors.length} dog profile(s) couldn't be loaded.`;
+      const errDiv = document.createElement('p');
+      errDiv.className = 'status';
+      errDiv.textContent = `${errors.length} of the dogs couldn't be loaded. Try refreshing.`;
       grid.appendChild(errDiv);
     }
-
-    if (cards.length === 0) {
-      grid.innerHTML = '<div class="dogs-loading">no dogs found — add .md files to public/dogs/content/ 🐾</div>';
-    }
   } catch (e) {
-    grid.innerHTML = `<div class="dogs-error">
-      ⚠️ couldn't load dogs — make sure public/dogs/manifest.json exists and lists your .md files under content/.<br>
-      <small style="opacity:0.7;">${e.message}</small>
-    </div>`;
+    console.error('[dogs]', e);
+    grid.innerHTML = '<p class="status" role="alert">The dogs couldn\'t load right now. Try refreshing.</p>';
   }
 }

@@ -1,0 +1,170 @@
+/* ─── story.css ─── scroll story homepage (pages/home.html), privacy policy and terms ───
+   Everything is scoped to .story and builds on the colours and type in main.css.
+   The legal pages use it too, without the scrolling (see "legal" below).
+   The plain .story rules are the still version: a complete page with no script or
+   with Reduce Motion on. js/story.js adds .live for the pinned, scroll-driven one. */
+/* ---------- story ---------- */
+.story{color:var(--ink);font-family:var(--day)}
+.story *{min-width:0}
+.story img{display:block}
+.story a{color:inherit}
+.story .stage{position:relative;overflow:hidden;overflow:clip}
+.story .opening .stage{padding-top:84px}
+.story .stop[data-dog] img{cursor:pointer}
+.story .say h3 a,.story .names a{text-decoration:none}
+.story .say h3 a:hover,.story .names a:hover{text-decoration:underline;text-decoration-thickness:.05em;text-underline-offset:.08em}
+
+/* wag */
+.story .opening{background:var(--sun);--u:min(50vw,74svh)}
+.story h1{display:flex;flex-direction:column;align-items:center;gap:1svh}
+.story .lead{font-size:clamp(34px,5vw,74px);letter-spacing:-.045em;line-height:1;text-align:center;padding:0 var(--gut)}
+.story .wag{display:flex;align-items:flex-end;justify-content:center;font-size:var(--u);font-stretch:75%;line-height:.72}
+.story .wag img{width:.68em;height:auto;margin:0 -.1em 0 -.07em;position:relative;z-index:1;transform-origin:50% 100%}
+.story .w,.story .g{padding-bottom:.045em}
+.story .intro{padding:40px var(--gut);background:var(--ink);color:#fff;font-size:clamp(26px,3.5vw,54px);font-weight:700;letter-spacing:-.03em;line-height:1.08;text-wrap:balance}
+
+/* what we do */
+.story .work{background:#fff;padding:112px max(clamp(20px,4vw,56px),50vw - 720px + clamp(20px,4vw,56px)) 120px}
+.story .work h2{margin-bottom:28px;font-size:26px;font-weight:700;letter-spacing:-.02em}
+.story .work ul{list-style:none;border-bottom:4px solid var(--ink)}
+.story .work li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 40px;border-top:4px solid var(--ink);padding:16px 0 20px}
+.story .work h3{flex:1 1 380px;font-size:clamp(54px,7vw,104px);font-weight:800;font-stretch:75%;letter-spacing:-.012em;line-height:.92}
+.story .work p{flex:1 1 320px;font-size:22px;font-weight:500;line-height:1.4}
+
+/* vet */
+.story .vet{background:#fff}
+.story .vet img{width:100%;height:80svh;object-fit:cover;object-position:20% 62%}
+.story .vet h2{background:var(--ink);color:var(--sun);padding:.42em var(--gut) .5em;font-size:clamp(44px,7.4vw,118px);font-stretch:75%;letter-spacing:-.012em;line-height:.92;text-wrap:balance}
+
+/* count */
+.story .count{background:var(--blue)}
+.story .count .stage{padding:88px var(--gut) 0}
+.story .count h2{font-size:26px;letter-spacing:-.02em}
+.story .count ul{list-style:none;padding:20px 0 0;display:grid;gap:28px}
+.story .count b,.story .count em{display:block;font-style:normal}
+.story .count b{font-size:clamp(80px,14vw,200px);font-stretch:75%;font-weight:800;letter-spacing:-.012em;line-height:.9;white-space:nowrap}
+.story .count em{font-size:clamp(24px,2.6vw,38px);font-weight:700;letter-spacing:-.02em;padding-top:6px}
+.story .count img{width:min(56vw,62svh);height:auto;margin-left:auto}
+
+/* walk */
+.story .walk h2{padding:72px var(--gut) 0;font-size:26px;letter-spacing:-.02em}
+.story .sky,.story .town,.story .road,.story .lamp{display:none}
+.story .stop{padding:56px var(--gut) 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:24px;align-items:end;border-bottom:26px solid var(--ink)}
+.story .stop img{max-width:100%;max-height:60svh;margin:0 auto;object-fit:contain}
+.story .say{align-self:center;padding-bottom:32px}
+.story .say h3{font-size:clamp(100px,20vw,310px);font-stretch:75%;letter-spacing:-.012em;line-height:.82}
+.story .say p{font-size:clamp(23px,2.5vw,36px);font-weight:700;letter-spacing:-.02em;line-height:1.15;max-width:19em;text-wrap:balance}
+.story .say .at{font-size:20px;letter-spacing:0;padding:.9em 0 .3em}
+.story .s-kaddu{background:var(--coral)} .story .s-tigger,.story .s-boop{background:var(--plum);color:var(--pale)}
+
+/* names */
+.story .names,.story .night{background:var(--plum);color:var(--pale);font-family:var(--eve)}
+.story .names .stage{padding:96px var(--gut)}
+.story .names p{font-size:clamp(23px,min(4.2vw,6svh),66px);font-weight:300;letter-spacing:-.02em;line-height:1.24}
+.story .names a{white-space:nowrap}
+.story .night a:hover{color:var(--lamp)}
+
+/* the pack */
+.story .night{--pad:max(clamp(24px,5vw,72px),50vw - 720px + clamp(24px,5vw,72px))}
+.story .pack{padding:168px var(--pad) 144px}
+.story .pack-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px 40px;margin-bottom:44px}
+.story .night h2{font-size:clamp(44px,5.2vw,76px);font-weight:300;letter-spacing:-.025em;line-height:1;text-wrap:balance}
+.story .pack-head a{font-size:20px;padding:10px 0}
+.story .pack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:48px 32px}
+.story .tile{display:flex;flex-direction:column;gap:6px;text-decoration:none}
+.story .tile-photo{display:flex;align-items:flex-end;justify-content:center;height:400px;margin-bottom:14px;background:#3A3142;overflow:hidden}
+.story .tile-photo img{height:364px;object-fit:contain;object-position:50% 100%}
+.story .tile-name{font-size:32px;letter-spacing:-.02em;line-height:1.1}
+.story .tile-at{font-size:18px;color:var(--lamp);line-height:1.4}
+.story .tile-about{font-size:19px;color:#C9BDC9;line-height:1.5}
+
+/* dinner */
+.story .dinner{display:flex;flex-wrap:wrap;background:#17130F}
+.story .dinner img{flex:1.2 1 480px;width:100%;height:clamp(460px,58vw,840px);object-fit:cover;object-position:50% 72%}
+.story .dinner div{flex:1 1 420px;padding:72px clamp(24px,5vw,72px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:26px}
+.story .dinner p{font-size:21px;line-height:1.6;text-wrap:pretty;color:#C9BDC9;max-width:440px}
+.story .dinner .give{display:inline-flex;align-items:center;min-height:54px;padding:2px 28px 0;border-radius:3px;background:var(--lamp);color:var(--plum);font-size:20px;font-weight:500;text-decoration:none}
+.story .dinner .give:hover{background:#FFCB86;color:var(--plum)}
+
+/* ---------- legal (pages/privacy.html, pages/terms.html) ---------- */
+.legal{flex:1;display:flex;flex-direction:column;background:#fff}
+.legal header{background:var(--sun);padding:clamp(130px,20vh,220px) var(--pad) 36px}
+.story.legal h1{display:block;font-size:clamp(58px,10.5vw,168px);font-stretch:75%;font-weight:800;letter-spacing:-.012em;line-height:.88;text-wrap:balance}
+.legal header p{margin-top:24px;font-size:20px;font-weight:600}
+.legal-body{flex:1;padding:56px var(--pad) 120px;font-size:19px;font-weight:450;line-height:1.55}
+.legal-intro{max-width:32em;margin-bottom:64px;font-size:clamp(23px,2.5vw,34px);font-weight:700;letter-spacing:-.02em;line-height:1.25;text-wrap:pretty}
+.legal section{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px 48px;border-top:4px solid var(--ink);padding:20px 0 48px}
+.legal h2{font-size:clamp(34px,3.6vw,54px);font-stretch:75%;font-weight:800;letter-spacing:-.012em;line-height:.95;text-wrap:balance}
+.legal section>div{max-width:38em;padding-top:4px}
+.legal section>div>*+*{margin-top:16px}
+.legal ul{padding-left:1.1em}
+.legal li+li{margin-top:10px}
+.legal-body a{font-weight:650;text-decoration-thickness:2px;text-underline-offset:4px;overflow-wrap:anywhere}
+.legal-body a:hover{background:var(--sun)}
+@media(max-width:860px){.legal section{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- live ---------- */
+.story.live .scene .stage{position:sticky;top:0;height:100vh;height:100svh}
+.story.live .opening{height:240vh} .story.live .vet{height:260vh} .story.live .count{height:460vh} .story.live .walk{height:760vh} .story.live .names{height:340vh}
+.story.live .opening .stage{display:flex;flex-direction:column}
+.story.live h1{flex:1;justify-content:flex-end;min-height:0}
+.story.live .lead{flex:1;display:grid;place-content:center}
+.story.live .w,.story.live .g,.story.live .lead,.story.live .wag img,.story.live .track,.story.live .town,.story.live .stop img,.story.live .count img,.story.live .count span,.story.live .vet h2{will-change:transform}
+.story.live .intro{position:absolute;left:var(--gut);top:50%;width:min(46vw,820px);padding:0;background:none;color:inherit;opacity:0}
+.story.live .vet img{position:absolute;inset:0;height:100%}
+.story.live .vet h2{position:absolute;inset:auto 0 0;transform:translateY(101%)}
+
+.story.live .count .stage{padding-top:13svh}
+.story.live .count ul{display:grid;padding-top:2svh}
+.story.live .count li{grid-area:1/1}
+.story.live .count b{font-size:clamp(96px,min(26vw,62svh),420px);line-height:.86;padding-bottom:.08em}
+.story.live .count b,.story.live .count em{overflow:hidden}
+.story.live .count em{line-height:1.3}
+.story.live .count span{display:block;transform:translateY(110%)}
+.story.live .count img{position:absolute;right:var(--gut);bottom:0;transform:translateY(100%)}
+
+.story.live .walk .stage{background:var(--sun)}
+.story.live .walk h2{position:absolute;z-index:3;padding-top:5svh}
+.story.live .sky,.story.live .road,.story.live .lamp,.story.live .town{display:block}
+.story.live .sky,.story .sky .coral,.story .sky .plum{position:absolute;inset:0}
+.story .sky .coral{background:var(--coral);opacity:0} .story .sky .plum{background:var(--plum);opacity:0}
+.story .sky .sun{position:absolute;left:58vw;top:8svh;width:34svh;height:34svh;border-radius:50%;background:#FFE39A}
+.story .town{position:absolute;left:0;bottom:18svh;height:34svh;width:calc(34svh*8)}
+.story .town svg{display:block;width:100%;height:100%}
+.story .win{opacity:0}
+.story.live .track{position:absolute;inset:0 auto 0 0;width:500vw;display:flex}
+.story.live .stop{position:relative;width:100vw;display:block;padding:0;border:0;background:none}
+.story.live .say{position:absolute;left:var(--gut);top:13svh;padding:0;z-index:2;width:44vw}
+.story.live .say h3{font-size:min(20vw,46svh)}
+.story.live .stop img{position:absolute;z-index:2;right:9vw;bottom:13svh;max-width:none;max-height:none;margin:0;height:auto;width:min(38vw,66svh)}
+.story.live .s-buzo img{width:min(28vw,46svh)} .story.live .s-kaddu img{width:min(24vw,38svh);right:14vw} .story.live .s-boop img{width:min(40vw,72svh)}
+.story .road{position:absolute;left:-50vw;right:-50vw;bottom:0;height:18svh;background:#33303A;border-top:3.2svh solid #fff}
+.story .road::before{content:'';position:absolute;inset:-3.2svh 0 auto;height:3.2svh;background:repeating-linear-gradient(90deg,var(--ink) 0 90px,#fff 90px 180px)}
+.story .road i{position:absolute;inset:-3.2svh 0 0;background:var(--plum);opacity:0}
+.story .lamp{position:absolute;right:5vw;bottom:16svh;width:12px;height:74svh;background:#6F6674;border-radius:6px 6px 0 0}
+.story .lamp::before{content:'';position:absolute;right:0;top:0;width:min(20vw,34svh);height:10px;background:inherit;border-radius:5px}
+.story .lamp::after{content:'';position:absolute;right:min(16vw,28svh);top:8px;width:74px;height:14px;border-radius:0 0 12px 12px;background:#FFE9C4}
+.story .lamp i{position:absolute;opacity:0;top:20px;right:calc(min(16vw,28svh) + 37px - min(27vw,48svh));width:min(54vw,96svh);height:75svh;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);background:linear-gradient(#F4B56Acc,#F4B56A33)}
+.story .stop:not(.s-boop) .lamp i{display:none}
+
+.story.live .names .stage{display:grid;align-content:center;padding-block:0}
+.story.live .names a{color:#5D5066;transition:color .5s}
+.story.live .names .on{color:var(--pale)}
+.story.live .names .new{color:var(--lamp);transition-duration:.1s}
+
+@media(max-width:760px){
+.story .opening{--u:min(59vw,60svh)}
+.story.live .lead{font-size:clamp(40px,13vw,76px)}
+.story.live .intro{width:auto;right:var(--gut);top:30%}
+.story.live .count .stage{padding-top:16svh}
+.story.live .count img{width:min(84vw,50svh);right:8vw}
+.story.live .say{width:auto;right:var(--gut);top:12svh}
+.story.live .say h3{font-size:min(33vw,20svh)}
+.story.live .stop img{right:0;left:0;margin:0 auto;width:min(70vw,34svh)}
+.story.live .s-buzo img{width:min(46vw,22svh)} .story.live .s-kaddu img{width:min(36vw,17svh);right:0} .story.live .s-boop img{width:min(78vw,44svh)}
+.story .lamp{height:39svh;right:4vw}
+.story .lamp::before{width:44vw} .story .lamp::after{right:36vw;width:54px}
+.story .lamp i{right:calc(36vw + 27px - 60vw);width:120vw;height:38svh;clip-path:polygon(46% 0,54% 0,86% 100%,14% 100%)}
+.story .sky .sun{left:46vw;top:30svh;width:24svh;height:24svh}
+.story .town{height:24svh;width:calc(24svh*8)}
+}

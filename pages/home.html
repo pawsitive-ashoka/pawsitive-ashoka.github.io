@@ -1,31 +1,123 @@
-<section class="hero">
-  <div class="doodle doodle-1">🐕</div><div class="doodle doodle-2">🦴</div>
-  <div class="doodle doodle-3">🐾</div><div class="doodle doodle-4">🐱</div><div class="doodle doodle-5">🌿</div>
-  <h1>giving every tail<br>a reason to <span class="accent"><span class="sketch-underline">wag</span></span></h1>
-  <p class="hero-tagline">we're Pawsitive — the animal welfare club at Ashoka University, caring for campus animals with love, one paw at a time 🐾</p>
-  <button class="hero-btn" onclick="showPage('dogs')">meet the dogs →</button>
-  <div class="paw-trail"><span class="paw-print">🐾</span><span class="paw-print">🐾</span><span class="paw-print">🐾</span><span class="paw-print">🐾</span><span class="paw-print">🐾</span></div>
-</section>
-<div class="stats-strip">
-  <div class="stat"><span class="stat-num">₹1,80,000+</span><div class="stat-label">raised in funds</div></div>
-  <div class="stat"><span class="stat-num">34+</span><div class="stat-label">veterinary clinic visits</div></div>
-  <div class="stat"><span class="stat-num">25+</span><div class="stat-label">collars distributed</div></div>
-  <div class="stat"><span class="stat-num">20+</span><div class="stat-label">dogs vaccinated</div></div>
-  <div class="stat"><span class="stat-num">35+</span><div class="stat-label">jute sack beds distributed</div></div>
-  <div class="stat"><span class="stat-num">∞</span><div class="stat-label">tail wags given</div></div>
-</div>
-<section class="section">
-  <div class="section-title" data-emoji="✨">what we do</div>
-  <div class="cards what-we-do-cards">
-    <div class="card"><span class="card-icon">🍖</span><h3>Daily Care &amp; Monitoring</h3><p>We regularly feed and monitor the health of street dogs and cats on and around campus, ensuring their basic needs are met with consistency and care.</p></div>
-    <div class="card"><span class="card-icon">🏥</span><h3>Veterinary Support</h3><p>We facilitate timely medical treatment by coordinating vet visits, hospitalisation, and post-treatment care for injured or unwell animals.</p></div>
-    <div class="card"><span class="card-icon">💉</span><h3>Sterilisation &amp; Vaccination Drives</h3><p>We organise sterilisation, vaccination, and tick-removal drives to control population growth, prevent disease, and promote safety.</p></div>
-    <div class="card"><span class="card-icon">🏡</span><h3>Adoption &amp; Rehabilitation</h3><p>We support the rehabilitation and adoption of animals by connecting them with loving homes and encouraging responsible pet ownership.</p></div>
-    <div class="card"><span class="card-icon">📚</span><h3>Education &amp; Awareness</h3><p>We collaborate with veterinary professionals to educate students and the wider community about animal health, behaviour, welfare, and humane coexistence.</p></div>
-    <div class="card"><span class="card-icon">🤝</span><h3>Student Engagement</h3><p>We provide students with opportunities to actively participate in animal welfare efforts, fostering empathy, responsibility, and long-term commitment to animal rights.</p></div>
+<!-- Scroll story. Styles: styles/story.css, scrolling: js/story.js.
+     data-dog must match the dog's name in public/dogs/content/*.md; it opens their profile. -->
+<div class="story">
+
+  <section class="scene opening" data-scene="opening"><div class="stage">
+    <h1>
+      <span class="lead">Giving every tail a reason to</span>
+      <span class="wag"><span class="w">w</span><img src="public/home/opening-dog.webp" alt="a" width="852" height="1300" fetchpriority="high"><span class="g">g</span></span>
+    </h1>
+    <p class="intro">We're Pawsitive, the animal welfare club at Ashoka University, caring for campus animals with love, one paw at a time.</p>
+  </div></section>
+
+  <section class="work">
+    <h2>What we do</h2>
+    <ul>
+      <li><h3>Feed</h3><p>Daily care and health checks for street dogs and cats on and around campus.</p></li>
+      <li><h3>Treat</h3><p>Vet visits, hospitalisation and care after treatment.</p></li>
+      <li><h3>Protect</h3><p>Sterilisation, vaccination and tick removal drives.</p></li>
+      <li><h3>Rehome</h3><p>Rehabilitation, and adoption into loving homes.</p></li>
+      <li><h3>Teach</h3><p>Animal health, behaviour and humane coexistence.</p></li>
+      <li><h3>Join in</h3><p>Ways for every student to take part.</p></li>
+    </ul>
+  </section>
+
+  <section class="scene vet" data-scene="vet"><div class="stage">
+    <img src="public/home/vet-trip.webp" alt="A black dog leaning its head out of a car window, tongue out" width="1900" height="1425" loading="lazy">
+    <h2>And when someone needs a vet, we go.</h2>
+  </div></section>
+
+  <section class="scene count" data-scene="count"><div class="stage">
+    <h2>So far</h2>
+    <ul>
+      <li><b><span>₹1,80,000+</span></b><em><span>raised in funds</span></em></li>
+      <li><b><span>34+</span></b><em><span>vet clinic visits</span></em></li>
+      <li><b><span>35+</span></b><em><span>jute sack beds given out</span></em></li>
+      <li><b><span>25+</span></b><em><span>collars distributed</span></em></li>
+      <li><b><span>20+</span></b><em><span>dogs vaccinated</span></em></li>
+    </ul>
+    <img src="public/home/mighty-raju.webp" alt="Mighty Raju, a small puppy, peeking up from the bottom of the page" width="900" height="812" loading="lazy">
+  </div></section>
+
+  <section class="scene walk" data-scene="walk"><div class="stage">
+    <div class="sky" aria-hidden="true"><i class="coral"></i><i class="plum"></i><i class="sun"></i></div>
+    <h2>Walk the round with us</h2>
+    <div class="town">
+      <svg viewBox="0 0 2400 300" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+        <g fill="#0E0E10" opacity=".2"><rect x="0" y="98" width="143" height="202"/><ellipse cx="214" cy="215" rx="61" ry="57"/><rect x="209" y="215" width="10" height="85"/><ellipse cx="315" cy="178" rx="59" ry="56"/><rect x="310" y="178" width="10" height="122"/><rect x="356" y="168" width="161" height="132"/><ellipse cx="583" cy="193" rx="56" ry="53"/><rect x="578" y="193" width="10" height="107"/><ellipse cx="674" cy="201" rx="52" ry="49"/><rect x="669" y="201" width="10" height="99"/><rect x="710" y="180" width="135" height="120"/><rect x="855" y="134" width="210" height="166"/><ellipse cx="1139" cy="165" rx="64" ry="60"/><rect x="1134" y="165" width="10" height="135"/><ellipse cx="1225" cy="202" rx="42" ry="39"/><rect x="1220" y="202" width="10" height="98"/><ellipse cx="1320" cy="202" rx="66" ry="62"/><rect x="1315" y="202" width="10" height="98"/><rect x="1366" y="114" width="178" height="186"/><ellipse cx="1599" cy="167" rx="45" ry="42"/><rect x="1594" y="167" width="10" height="133"/><ellipse cx="1694" cy="179" rx="64" ry="60"/><rect x="1689" y="179" width="10" height="121"/><ellipse cx="1806" cy="208" rx="68" ry="64"/><rect x="1801" y="208" width="10" height="92"/><rect x="1853" y="128" width="182" height="172"/><ellipse cx="2085" cy="189" rx="40" ry="38"/><rect x="2080" y="189" width="10" height="111"/><rect x="2113" y="164" width="185" height="136"/><ellipse cx="2363" cy="180" rx="55" ry="52"/><rect x="2358" y="180" width="10" height="120"/>
+        </g>
+        <g class="win" fill="#F4B56A"><rect x="14" y="114" width="14" height="18"/><rect x="14" y="154" width="14" height="18"/><rect x="14" y="194" width="14" height="18"/><rect x="14" y="234" width="14" height="18"/><rect x="48" y="194" width="14" height="18"/><rect x="48" y="274" width="14" height="18"/><rect x="82" y="114" width="14" height="18"/><rect x="82" y="154" width="14" height="18"/><rect x="82" y="194" width="14" height="18"/><rect x="116" y="194" width="14" height="18"/><rect x="116" y="234" width="14" height="18"/><rect x="370" y="184" width="14" height="18"/><rect x="370" y="224" width="14" height="18"/><rect x="438" y="184" width="14" height="18"/><rect x="438" y="224" width="14" height="18"/><rect x="472" y="184" width="14" height="18"/><rect x="472" y="264" width="14" height="18"/><rect x="724" y="196" width="14" height="18"/><rect x="724" y="276" width="14" height="18"/><rect x="758" y="276" width="14" height="18"/><rect x="792" y="236" width="14" height="18"/><rect x="792" y="276" width="14" height="18"/><rect x="869" y="150" width="14" height="18"/><rect x="869" y="190" width="14" height="18"/><rect x="869" y="270" width="14" height="18"/><rect x="903" y="230" width="14" height="18"/><rect x="903" y="270" width="14" height="18"/><rect x="937" y="150" width="14" height="18"/><rect x="937" y="270" width="14" height="18"/><rect x="971" y="150" width="14" height="18"/><rect x="971" y="190" width="14" height="18"/><rect x="971" y="270" width="14" height="18"/><rect x="1039" y="190" width="14" height="18"/><rect x="1039" y="230" width="14" height="18"/><rect x="1380" y="170" width="14" height="18"/><rect x="1380" y="210" width="14" height="18"/><rect x="1380" y="250" width="14" height="18"/><rect x="1414" y="130" width="14" height="18"/><rect x="1414" y="210" width="14" height="18"/><rect x="1414" y="250" width="14" height="18"/><rect x="1448" y="130" width="14" height="18"/><rect x="1448" y="210" width="14" height="18"/><rect x="1448" y="250" width="14" height="18"/><rect x="1482" y="130" width="14" height="18"/><rect x="1482" y="170" width="14" height="18"/><rect x="1482" y="210" width="14" height="18"/><rect x="1516" y="130" width="14" height="18"/><rect x="1516" y="170" width="14" height="18"/><rect x="1516" y="250" width="14" height="18"/><rect x="1867" y="144" width="14" height="18"/><rect x="1867" y="184" width="14" height="18"/><rect x="1867" y="224" width="14" height="18"/><rect x="1901" y="224" width="14" height="18"/><rect x="1901" y="264" width="14" height="18"/><rect x="1935" y="144" width="14" height="18"/><rect x="1935" y="184" width="14" height="18"/><rect x="1935" y="224" width="14" height="18"/><rect x="1969" y="144" width="14" height="18"/><rect x="1969" y="184" width="14" height="18"/><rect x="2003" y="184" width="14" height="18"/><rect x="2161" y="180" width="14" height="18"/><rect x="2161" y="220" width="14" height="18"/><rect x="2195" y="220" width="14" height="18"/><rect x="2195" y="260" width="14" height="18"/><rect x="2229" y="180" width="14" height="18"/><rect x="2263" y="180" width="14" height="18"/><rect x="2263" y="220" width="14" height="18"/>
+        </g>
+      </svg>
+    </div>
+    <div class="track">
+      <article class="stop s-grumpy" data-dog="Grumpy">
+        <div class="say"><h3><a href="#dogs">Grumpy</a></h3><p class="at">Antil Dhaba</p><p>Not always moody. Just unpredictable. Unless you're carrying something sweet.</p></div>
+        <div class="lamp" aria-hidden="true"><i></i></div>
+        <img src="public/home/grumpy.webp" alt="Grumpy, a black dog mid-stretch" width="900" height="883" loading="lazy">
+      </article>
+      <article class="stop s-buzo" data-dog="Buzo">
+        <div class="say"><h3><a href="#dogs">Buzo</a></h3><p class="at">Tapri</p><p>The spark that sets things in motion.</p></div>
+        <div class="lamp" aria-hidden="true"><i></i></div>
+        <img src="public/home/buzo.webp" alt="Buzo, a black dog with a white chest, sitting" width="592" height="900" loading="lazy">
+      </article>
+      <article class="stop s-kaddu" data-dog="Kaddu">
+        <div class="say"><h3><a href="#dogs">Kaddu</a></h3><p class="at">Gate 3</p><p>Sets off on ambitious quests, then ends up terrified of wherever he's landed.</p></div>
+        <div class="lamp" aria-hidden="true"><i></i></div>
+        <img src="public/home/kaddu.webp" alt="Kaddu, a young brown dog with a worried look" width="477" height="900" loading="lazy">
+      </article>
+      <article class="stop s-tigger" data-dog="Tigger">
+        <div class="say"><h3><a href="#dogs">Tigger</a></h3><p class="at">Beyond Morriko</p><p>Even after all these years, the excitement hasn't dimmed one bit.</p></div>
+        <div class="lamp" aria-hidden="true"><i></i></div>
+        <img src="public/home/tigger.webp" alt="Tigger, a brown and white dog" width="900" height="650" loading="lazy">
+      </article>
+      <article class="stop s-boop" data-dog="Boop">
+        <div class="say"><h3><a href="#dogs">Boop</a></h3><p class="at">Gate 1</p><p>Firmly believes the spotlight belongs to him.</p></div>
+        <div class="lamp" aria-hidden="true"><i></i></div>
+        <img src="public/home/boop.webp" alt="Boop, a white dog lying down" width="900" height="662" loading="lazy">
+      </article>
+      <div class="road" aria-hidden="true"><i></i></div>
+    </div>
+  </div></section>
+
+  <!-- filled from public/dogs/manifest.json -->
+  <section class="scene names" data-scene="names" hidden><div class="stage"><p></p></div></section>
+
+  <div class="night">
+    <section class="pack">
+      <div class="pack-head">
+        <h2><span class="pack-count">All</span> of them, by name</h2>
+        <a href="#dogs" onclick="showPage('dogs');return false">See everyone</a>
+      </div>
+      <div class="pack-grid">
+        <a class="tile" href="#dogs" data-dog="Tikka">
+          <span class="tile-photo"><img src="public/home/tikka.webp" alt="Tikka, one of the campus dogs" width="900" height="755" loading="lazy" style="width:100%"></span>
+          <span class="tile-name">Tikka</span>
+          <span class="tile-at">Gate 2<span data-born="2013"></span></span>
+          <span class="tile-about">Visually impaired, though it does little to slow her down. She brings a gentle, calming presence.</span>
+        </a>
+        <a class="tile" href="#dogs" data-dog="Fiona Apple">
+          <span class="tile-photo"><img src="public/home/fiona-apple.webp" alt="Fiona Apple, one of the campus dogs" width="384" height="900" loading="lazy" style="width:70%"></span>
+          <span class="tile-name">Fiona Apple</span>
+          <span class="tile-at">Beyond Morriko<span data-born="2022"></span></span>
+          <span class="tile-about">Unlike most dogs who jump at the sight of food, she waits patiently, looking up at you.</span>
+        </a>
+        <a class="tile" href="#dogs" data-dog="Adolf">
+          <span class="tile-photo"><img src="public/home/adolf.webp" alt="Adolf, one of the campus dogs" width="473" height="900" loading="lazy" style="width:72%"></span>
+          <span class="tile-name">Adolf</span>
+          <span class="tile-at">Next to Roti Boti<span data-born="2020"></span></span>
+          <span class="tile-about">Often found wandering, keeping company with the bulls. Beneath it all, simply a big baby.</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="dinner">
+      <img src="public/home/night.webp" alt="A brown dog looking up at the camera at night" width="1425" height="1900" loading="lazy">
+      <div>
+        <h2>Dinner is on you tonight</h2>
+        <p>Every rupee goes directly to food, medicine and care for our campus animals. No middlemen. Just care.</p>
+        <a class="give" href="#donate" onclick="showPage('donate');return false">Donate by UPI</a>
+      </div>
+    </section>
   </div>
-</section>
-<footer>
-  <span class="footer-main">made with <span class="heart">❤️</span> by pawsitive</span>
-  <span class="footer-credit">built by <a href="https://github.com/28nitin07" target="_blank" rel="noopener noreferrer" class="footer-glow">Nitin S</a> @ Ashoka University</span>
-</footer>
+</div>

@@ -4,36 +4,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pawsitive | Ashoka University</title>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Newsreader:opsz,wght@6..72,300..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/story.css">
   <link rel="icon" type="image/jpeg" href="https://res.cloudinary.com/duij1lw6u/image/upload/f_auto,q_auto/public/logo/Paws Logo.jpg">
 </head>
 <body>
 
 <nav>
-  <div class="logo" onclick="showPage('home')">
-    <img src="https://res.cloudinary.com/duij1lw6u/image/upload/f_auto,q_auto/public/logo/Paws Logo.jpg" alt="Pawsitive Logo" style="height:32px;vertical-align:middle;margin-right:8px;" onerror="_cldImgError(this)">
+  <a class="logo" href="#home" onclick="showPage('home');return false">
+    <img src="https://res.cloudinary.com/duij1lw6u/image/upload/f_auto,q_auto/public/logo/Paws Logo.jpg" alt="" width="50" height="50" onerror="this.onerror=null;this.src='public/logo/Paws Logo.jpg'">
     pawsitive
-  </div>
+  </a>
   <div class="nav-links" id="nav-links">
-    <button class="nav-link" id="nav-home"        onclick="showPage('home')">home</button>
-    <button class="nav-link" id="nav-about"       onclick="showPage('about')">about us</button>
-    <button class="nav-link" id="nav-dogs"        onclick="showPage('dogs')">meet the dogs</button>
-    <button class="nav-link" id="nav-memoriam"    onclick="showPage('memoriam')">in memoriam</button>
-    <button class="nav-link" id="nav-departments" onclick="showPage('departments')">departments</button>
-    <button class="nav-link" id="nav-team"        onclick="showPage('team')">meet the dawgs</button>
-    <button class="nav-link" id="nav-gallery"     onclick="showPage('gallery')">gallery</button>
-    <button class="nav-link" id="nav-contact"     onclick="showPage('contact')">contact</button>
-    <button class="nav-donate" id="nav-donate"    onclick="showPage('donate')">❤️ donate</button>
+    <button class="nav-link" id="nav-home" onclick="showPage('home')">Home</button>
+    <button class="nav-link" id="nav-about" onclick="showPage('about')">About us</button>
+    <button class="nav-link" id="nav-dogs" onclick="showPage('dogs')">Meet the dogs</button>
+    <button class="nav-link" id="nav-memoriam" onclick="showPage('memoriam')">In memoriam</button>
+    <button class="nav-link" id="nav-departments" onclick="showPage('departments')">Departments</button>
+    <button class="nav-link" id="nav-team" onclick="showPage('team')">Meet the dawgs</button>
+    <button class="nav-link" id="nav-gallery" onclick="showPage('gallery')">Gallery</button>
+    <button class="nav-link" id="nav-contact" onclick="showPage('contact')">Contact</button>
+    <button class="nav-donate" id="nav-donate" onclick="showPage('donate')">Donate</button>
   </div>
-  <div class="nav-right">
-    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark/light mode">
-      <span>☀️</span><span>🌙</span>
-    </button>
-    <button class="hamburger" id="hamburger" onclick="toggleNav()" aria-label="Toggle menu" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleNav()" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+    <span></span><span></span><span></span>
+  </button>
 </nav>
 
 <!-- Page containers — content loaded dynamically from pages/*.html -->
@@ -47,30 +43,41 @@
 <div class="page" id="page-gallery"></div>
 <div class="page" id="page-donate"></div>
 <div class="page" id="page-contact"></div>
+<div class="page" id="page-privacy"></div>
+<div class="page" id="page-terms"></div>
 
-<!-- Image lightbox -->
+<footer class="site-foot">
+  <span>Pawsitive, Ashoka University</span>
+  <a href="mailto:pawsitive@ashoka.edu.in">pawsitive@ashoka.edu.in</a>
+  <a href="https://instagram.com/teampawsitiveashoka" target="_blank" rel="noopener noreferrer">@teampawsitiveashoka</a>
+  <a href="#privacy" onclick="showPage('privacy');return false">Privacy policy</a>
+  <a href="#terms" onclick="showPage('terms');return false">Terms and conditions</a>
+  <span>Built by <a href="https://github.com/28nitin07" target="_blank" rel="noopener noreferrer">Nitin S</a></span>
+</footer>
+
+<!-- Photo viewer -->
 <div class="img-lightbox" id="imgLightbox" onclick="closeLightbox(event)">
-  <button class="lb-nav lb-prev" onclick="event.stopPropagation();lightboxNav(-1)">&#8249;</button>
+  <button class="round lb-prev" aria-label="Previous photo" onclick="event.stopPropagation();lightboxNav(-1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M13 2L5 10l8 8"/></svg></button>
   <div class="lb-inner" onclick="event.stopPropagation()">
-    <img id="lbImg" src="" alt="Pawsitive photo" onerror="_cldImgError(this)">
+    <img id="lbImg" alt="Pawsitive photo" onerror="_cldImgError(this)">
     <div class="lb-counter" id="lbCounter"></div>
   </div>
-  <button class="lb-nav lb-next" onclick="event.stopPropagation();lightboxNav(1)">&#8250;</button>
-  <button class="lb-close" onclick="closeLightbox({closeForced:true})">✕</button>
+  <button class="round lb-next" aria-label="Next photo" onclick="event.stopPropagation();lightboxNav(1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M7 2l8 8-8 8"/></svg></button>
+  <button class="round lb-close" aria-label="Close" onclick="closeLightbox({closeForced:true})"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
 </div>
 
-<!-- Video modal -->
+<!-- Video -->
 <div class="modal-bg" id="videoModal" onclick="closeVideoModal(event)">
   <div class="video-modal-box" onclick="event.stopPropagation()">
     <video id="modalVideo" controls playsinline></video>
-    <button class="modal-close" onclick="closeVideoModal({closeForced:true})">close ✕</button>
+    <button class="round modal-close" aria-label="Close" onclick="closeVideoModal({closeForced:true})"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
   </div>
 </div>
 
-<!-- Dept entry detail modal -->
+<!-- Department write-up -->
 <div class="dept-entry-modal-bg" id="deptEntryModal" onclick="closeDeptEntryModal(event)">
-  <div class="dept-entry-modal-box" onclick="event.stopPropagation()">
-    <button class="dept-entry-modal-close" onclick="closeDeptEntryModal({closeForced:true})">&#x2715;</button>
+  <div class="dept-entry-modal-box" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
+    <button class="dept-entry-modal-close" onclick="closeDeptEntryModal({closeForced:true})">Close</button>
     <div class="dept-entry-modal-content" id="deptEntryModalContent"></div>
   </div>
 </div>
@@ -79,8 +86,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script src="js/gallery.js"></script>
 <script src="js/donate.js"></script>
+<script src="js/fundraiser.js"></script>
 <script src="js/contact.js"></script>
 <script src="js/dogs.js"></script>
+<script src="js/story.js"></script>
 <script src="js/memoriam.js"></script>
 <script src="js/team.js"></script>
 <script src="js/app.js"></script>

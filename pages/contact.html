@@ -1,59 +1,37 @@
-<div class="page-header">
-  <h1>✉️ get in touch</h1>
-  <p>questions, collaborations, spotted an animal in distress? we're listening 🐾</p>
-</div>
-<div class="contact-inner">
-  <div class="contact-grid">
-    <div class="contact-info-card">
-      <h3>🗺️ find us</h3>
-      <div class="contact-row"><div class="contact-icon">📧</div><div><strong>email us</strong><span>pawsitive@ashoka.edu.in</span></div></div>
-      <div class="contact-row"><div class="contact-icon">📍</div><div><strong>where we are</strong><span>Ashoka University, National Capital Region P.O, Plot no 2, Rajiv Gandhi Education City, Rai, Sonipat, Haryana 131029</span></div></div>
-      <div class="contact-row"><div class="contact-icon">🚨</div><div><strong>animal emergency</strong>
-        <ul>
-          <li>+91 85273 78375 (Ishaan Sen Dave)</li>
-          <li>+91 97912 05253 (Srishti Upendra)</li>
-          <li>+91 99448 52905 (Kaavya K B)</li>
-          <li>+91 97906 68012 (Riya Kwatra)</li>
-        </ul>
-        <span>(On-ground team, 24x7)</span>
-      </div></div>
-      <div class="contact-row"><div class="contact-icon">🦴</div><div><strong>feeding group</strong><span><a href="https://chat.whatsapp.com/IqlAxyySrWW1dMGR7ZZj6w" target="_blank" rel="noopener noreferrer" aria-label="Pawsitive feeding group on WhatsApp">join us on WhatsApp</a></span></div></div>
-      <div class="social-chips">
-          <a class="social-chip" href="https://instagram.com/teampawsitiveashoka" target="_blank" rel="noopener" aria-label="Instagram">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" style="vertical-align:middle;margin-right:6px;">
-              <rect x="3" y="3" width="14" height="14" rx="4" stroke="#111" stroke-width="1.5" fill="none"/>
-              <circle cx="10" cy="10" r="4" stroke="#111" stroke-width="1.5" fill="none"/>
-              <circle cx="14.2" cy="5.8" r="1" fill="#111"/>
-            </svg> instagram
-          </a>
-          <a class="social-chip" href="https://www.linkedin.com/company/pawsitiveashoka/" target="_blank" rel="noopener" aria-label="LinkedIn">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" style="vertical-align:middle;margin-right:6px;">
-              <rect x="3" y="3" width="14" height="14" rx="3" stroke="#111" stroke-width="1.5" fill="none"/>
-              <rect x="6" y="8" width="2" height="6" fill="#111"/>
-              <rect x="12" y="8" width="2" height="6" fill="#111"/>
-              <rect x="9" y="8" width="2" height="6" fill="#111"/>
-              <circle cx="7" cy="6" r="1" fill="#111"/>
-            </svg> linkedin
-          </a>
-      </div>
-    </div>
-    <div class="contact-form-card">
-      <h3>📬 drop us a note</h3>
+<div class="contact">
+  <header class="top blue">
+    <h1>Get in touch</h1>
+    <p class="top-text">Questions, collaborations, spotted an animal in distress? We're listening.</p>
+    <img class="pup" src="public/home/kaddu.webp" alt="Kaddu, a young brown campus dog with a worried look" width="477" height="900">
+  </header>
+
+  <section class="calls coral">
+    <h2 class="sub big">Animal emergency?</h2>
+    <p>Call anyone on the on-ground team, 24x7. All numbers are +91.</p>
+    <ul>
+      <li><a href="tel:+918527378375"><b class="big">85273 78375</b>Ishaan Sen Dave</a></li>
+      <li><a href="tel:+919791205253"><b class="big">97912 05253</b>Srishti Upendra</a></li>
+      <li><a href="tel:+919944852905"><b class="big">99448 52905</b>Kaavya K B</a></li>
+      <li><a href="tel:+919790668012"><b class="big">97906 68012</b>Riya Kwatra</a></li>
+    </ul>
+  </section>
+
+  <div class="write">
+    <section>
+      <h2 class="sub big">Drop us a note</h2>
       <form id="contact-form" onsubmit="submitForm(event)" novalidate>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label for="cf-name">your name</label>
-            <input id="cf-name" name="from_name" type="text" placeholder="e.g. John Doe" required>
-          </div>
-          <div class="form-group">
-            <label for="cf-email">email</label>
-            <input id="cf-email" name="from_email" type="email" placeholder="john.doe@ashoka.edu.in" required>
-          </div>
+        <div class="field">
+          <label for="cf-name">Your name</label>
+          <input id="cf-name" name="from_name" type="text" autocomplete="name" required>
         </div>
-        <div class="form-group">
-          <label for="cf-topic">what's this about?</label>
+        <div class="field">
+          <label for="cf-email">Email</label>
+          <input id="cf-email" name="from_email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="cf-topic">What's this about?</label>
           <select id="cf-topic" name="topic" required>
-            <option value="">choose a topic…</option>
+            <option value="">Choose a topic</option>
             <option>General Inquiry</option>
             <option>Collaboration / Partnership</option>
             <option>Animal Emergency</option>
@@ -63,22 +41,26 @@
             <option>Something Else</option>
           </select>
         </div>
-        <div class="form-group" id="custom-subject-group" style="display:none">
-          <label for="cf-custom-subject">custom subject</label>
+        <div class="field" id="custom-subject-group" style="display:none">
+          <label for="cf-custom-subject">Subject</label>
           <input id="cf-custom-subject" name="custom_subject" type="text" placeholder="e.g. lost cat near campus">
         </div>
-        <div class="form-group">
-          <label for="cf-message">your message</label>
+        <div class="field">
+          <label for="cf-message">Your message</label>
           <textarea id="cf-message" name="message" placeholder="Kaddu swallowed a paper again!" required></textarea>
         </div>
-        <button class="form-submit" type="submit" id="formSubmitBtn">send it → 🐾</button>
+        <button class="btn" type="submit" id="formSubmitBtn">Send message</button>
       </form>
-      <div class="form-success" id="formSuccess">🎉 message sent! we'll get back to you soon 🐾</div>
-      <div class="form-error" id="formError"></div>
-    </div>
+      <div class="form-success" id="formSuccess" role="status">Message sent. We'll get back to you soon.</div>
+      <div class="form-error" id="formError" role="alert"></div>
+      <p class="small">We use what you send only to reply. See our <a href="#privacy" onclick="showPage('privacy');return false">privacy policy</a>.</p>
+    </section>
+
+    <section class="details">
+      <div><h3>Email</h3><p><a href="mailto:pawsitive@ashoka.edu.in">pawsitive@ashoka.edu.in</a></p></div>
+      <div><h3>Feeding group</h3><p><a href="https://chat.whatsapp.com/IqlAxyySrWW1dMGR7ZZj6w" target="_blank" rel="noopener noreferrer">Join us on WhatsApp</a></p></div>
+      <div><h3>Follow along</h3><p><a href="https://instagram.com/teampawsitiveashoka" target="_blank" rel="noopener noreferrer">Instagram</a><br><a href="https://www.linkedin.com/company/pawsitiveashoka/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p></div>
+      <div><h3>Where we are</h3><p>Ashoka University, National Capital Region P.O, Plot no 2, Rajiv Gandhi Education City, Rai, Sonipat, Haryana 131029</p></div>
+    </section>
   </div>
 </div>
-<footer>
-  <span class="footer-main">made with <span class="heart">❤️</span> by pawsitive</span>
-  <span class="footer-credit">built by <a href="https://github.com/28nitin07" target="_blank" rel="noopener noreferrer" class="footer-glow">Nitin S</a> @ Ashoka University</span>
-</footer>
