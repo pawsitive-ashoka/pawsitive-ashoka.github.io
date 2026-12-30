@@ -1,18 +1,21 @@
-<div class="dogs-header" style="text-align:center;padding:4rem 2rem 1rem;">
-  <h1 style="font-family:'Caveat',cursive;font-size:clamp(2.5rem,6vw,4.5rem);font-weight:700;transform:rotate(-0.5deg);margin-bottom:0.8rem;">🐕 our campus dogs</h1>
-  <p style="color:var(--ink-soft);font-size:1.1rem;max-width:500px;margin:0 auto;">Meet the goodest boys and girls of Ashoka University — each one a little legend.</p>
+<div class="dogs">
+  <header class="top blue">
+    <h1>Meet the dogs</h1>
+    <p class="top-text">The goodest boys and girls of Ashoka University. Each one a little legend.</p>
+    <!-- --d: width as a share of the page, --s: the same on phones. showDog() needs the name in public/dogs/content -->
+    <div class="lineup">
+      <button style="--d:.105;--s:.2" onclick="showDog('Fiona Apple')" aria-label="Fiona Apple"><img src="public/home/fiona-apple.webp" alt="" width="384" height="900"></button>
+      <button class="wide-only" style="--d:.24" onclick="showDog('Tigger')" aria-label="Tigger"><img src="public/home/tigger.webp" alt="" width="900" height="650"></button>
+      <button style="--d:.145;--s:.29" onclick="showDog('Buzo')" aria-label="Buzo"><img src="public/home/buzo.webp" alt="" width="592" height="900"></button>
+      <button class="wide-only" style="--d:.12" onclick="showDog('Adolf')" aria-label="Adolf"><img src="public/home/adolf.webp" alt="" width="473" height="900"></button>
+      <button style="--d:.2;--s:.34" onclick="showDog('Grumpy')" aria-label="Grumpy"><img src="public/home/grumpy.webp" alt="" width="900" height="883"></button>
+    </div>
+  </header>
+  <div class="dogs-bar">
+    <input id="dogs-search" class="dogs-search" type="search" placeholder="Search by name or place" aria-label="Search dogs by name or place" autocomplete="off">
+    <button id="dogs-filter-btn" class="dogs-filter-btn">Filter<span id="dogs-filter-badge" class="dogs-filter-badge" hidden></span></button>
+    <span id="dogs-count" class="dogs-count" role="status"></span>
+  </div>
+  <div id="dogs-filter-sidebar"></div>
+  <div class="cards dogs-grid" id="dogs-grid"><p class="status">Rounding up the pack…</p></div>
 </div>
-<div class="dogs-search-wrap">
-  <input id="dogs-search" class="dogs-search" type="search" placeholder="search by name or location…" autocomplete="off">
-  <button id="dogs-filter-btn" class="dogs-filter-btn" aria-label="Open filters">filters<span id="dogs-filter-badge" class="dogs-filter-badge" hidden></span></button>
-  <span id="dogs-count" class="dogs-count"></span>
-</div>
-<div id="dogs-filter-sidebar"></div>
-<div class="dogs-grid" id="dogs-grid">
-  <div class="dogs-loading">🐾 loading the pack…</div>
-</div>
-<footer>
-  <span class="footer-main">made with <span class="heart">❤️</span> by pawsitive</span>
-  <span class="footer-credit">built by <a href="https://github.com/28nitin07" target="_blank" rel="noopener noreferrer" class="footer-glow">Nitin S</a> @ Ashoka University</span>
-  <span class="footer-legal"><a href="#privacy" onclick="showPage('privacy');return false">privacy policy</a> <span class="footer-sep">·</span> <a href="#terms" onclick="showPage('terms');return false">terms and conditions</a></span>
-</footer>

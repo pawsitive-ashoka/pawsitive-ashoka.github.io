@@ -63,7 +63,7 @@ function parseFundraiser(csv) {
   const raised = parseAmount(settings.raised);
   if (!goal || raised === null) throw new Error('fundraiser sheet needs a numeric "goal" and "raised"');
   return {
-    title: settings.title || 'current fundraiser',
+    title: settings.title || 'Current fundraiser',
     goal, raised, volunteers,
     backers: parseAmount(settings.backers),
     daysLeft: daysUntil(settings.ends)
@@ -76,25 +76,23 @@ function fundraiserProgressHtml(d, isSample) {
   const pct = Math.floor(d.raised / d.goal * 100);
   const ended = d.daysLeft !== null && d.daysLeft < 0;
   const stats = [];
-  if (d.backers !== null) stats.push([d.backers.toLocaleString('en-IN'), d.backers === 1 ? 'backer' : 'backers']);
-  if (ended) stats.push(['ended', 'thank you!']);
-  else if (d.daysLeft === 0) stats.push(['today', 'last day']);
-  else if (d.daysLeft !== null) stats.push([d.daysLeft, d.daysLeft === 1 ? 'day to go' : 'days to go']);
+  if (d.backers !== null) stats.push(`${d.backers.toLocaleString('en-IN')} ${d.backers === 1 ? 'backer' : 'backers'}`);
+  if (ended) stats.push('ended, thank you');
+  else if (d.daysLeft === 0) stats.push('last day today');
+  else if (d.daysLeft !== null) stats.push(`${d.daysLeft} ${d.daysLeft === 1 ? 'day' : 'days'} to go`);
 
   return `
-    <div class="fund-card">
-      ${isSample ? '<p class="fund-sample">sample data, only visible on localhost</p>' : ''}
-      <h2>${esc(d.title)}</h2>
-      <div class="fund-figures">
-        <div class="fund-raised"><strong>${rupees(d.raised)}</strong><span>raised of ${rupees(d.goal)}</span></div>
-        ${stats.map(([n, label]) => `<div class="fund-stat"><strong>${n}</strong><span>${label}</span></div>`).join('')}
-      </div>
-      <div class="fund-bar" role="progressbar" aria-label="fundraiser progress"
+    <section class="fund coral">
+      ${isSample ? '<p class="fund-sample">Sample data, only visible on localhost</p>' : ''}
+      <h2 class="fund-title">${esc(d.title)}</h2>
+      <strong class="fund-raised big">${rupees(d.raised)}</strong>
+      <p class="fund-figures"><span>raised of ${rupees(d.goal)}</span>${stats.map(s => `<span>${s}</span>`).join('')}</p>
+      <div class="fund-bar" role="progressbar" aria-label="Fundraiser progress"
         aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(pct, 100)}" aria-valuetext="${pct}% of goal">
         <div class="fund-bar-fill" style="width:${Math.min(pct, 100)}%"></div>
       </div>
       <p class="fund-pct">${pct}% of the goal</p>
-    </div>`;
+    </section>`;
 }
 
 function fundraiserBoardHtml(d) {
@@ -107,15 +105,13 @@ function fundraiserBoardHtml(d) {
   const ended = d.daysLeft !== null && d.daysLeft < 0;
 
   return `
-    <div class="donate-card-head">
-      <h3>🏆 top volunteers</h3>
-      <p>${ended ? 'final totals for this fundraiser.' : "add a volunteer's name to your UPI note to count towards their total."}</p>
-    </div>
-    <div class="donate-card-body">
-      ${rows ? `<ol class="fund-board">${rows}</ol>` : '<p class="fund-empty">no volunteer totals yet. the first donation starts the board!</p>'}
+    <section class="fund blue">
+      <h2 class="sub big">Top volunteers</h2>
+      <p class="fund-note">${ended ? 'Final totals for this fundraiser.' : "Add a volunteer's name to your UPI note to count towards their total."}</p>
+      ${rows ? `<ol class="fund-board">${rows}</ol>` : '<p class="fund-note">No volunteer totals yet. The first donation starts the board.</p>'}
       ${d.volunteers.length > FUNDRAISER_TOP
-        ? `<button class="fund-more" onclick="showAllVolunteers(this)">show all ${d.volunteers.length} volunteers</button>` : ''}
-    </div>`;
+        ? `<button class="btn fund-more" onclick="showAllVolunteers(this)">Show all ${d.volunteers.length} volunteers</button>` : ''}
+    </section>`;
 }
 
 function showAllVolunteers(btn) {
@@ -131,28 +127,17 @@ async function fetchFundraiserFile(url) {
 
 async function loadFundraiser() {
   const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-  let html = '', board = '';
+  let html = '';
   try {
     const { sheetCsvUrl } = JSON.parse(await fetchFundraiserFile('public/fundraiser/config.json'));
     if (!sheetCsvUrl && !isLocal) return;
     const data = parseFundraiser(await fetchFundraiserFile(sheetCsvUrl || 'public/fundraiser/sample.csv'));
-    html = fundraiserProgressHtml(data, !sheetCsvUrl);
-    board = fundraiserBoardHtml(data);
+    html = fundraiserProgressHtml(data, !sheetCsvUrl) + fundraiserBoardHtml(data);
   } catch (e) {
     console.error('fundraiser:', e);
-    html = '<p class="fund-error">couldn\'t load the fundraiser totals right now. you can still donate below.</p>';
+    html = '<p class="fund coral">The fundraiser totals couldn\'t load right now. You can still donate above.</p>';
   }
 
-  const progress = document.getElementById('fundraiserProgress');
-  const grid = document.querySelector('#page-donate .donate-grid');
-  if (!progress || !grid) return;
-  progress.innerHTML = html;
-  document.getElementById('fundraiserBoard')?.remove();
-  if (board) {
-    const card = document.createElement('div');
-    card.className = 'donate-card';
-    card.id = 'fundraiserBoard';
-    card.innerHTML = board;
-    grid.appendChild(card);
-  }
+  const spot = document.getElementById('fundraiser');
+  if (spot) spot.innerHTML = html;
 }
