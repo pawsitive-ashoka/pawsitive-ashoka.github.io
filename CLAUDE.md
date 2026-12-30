@@ -37,6 +37,8 @@ Push to `main` → `.github/workflows/deploy.yml`:
 - Gallery: images in `public/gallery/`, manifest at `public/gallery/manifest.json` (generated at deploy)
 - The JS files (`dogs.js`, `team.js`, etc.) fetch these files at runtime via `fetch()`
 
+**Homepage:** `pages/home.html` is a scroll-driven story, styled by `styles/story.css` (scoped to `.story` and `body.on-home`) and driven by `js/story.js`. `showPage()` starts and stops it. Dog names come from `names` in `public/dogs/manifest.json`; `showDog(name)` in `dogs.js` opens a profile from any page.
+
 **Shared utilities in `js/app.js`** (loaded on every page):
 - `parseFrontmatter(raw)` — YAML frontmatter parser used by `dogs.js`, `team.js`, `memoriam.js`
 - `esc(s)` — HTML attribute escaper

@@ -228,6 +228,7 @@ async function loadPage(name) {
 }
 
 async function showPage(name) {
+  stopStory();
   PAGES.forEach(p => {
     document.getElementById('page-' + p).classList.remove('active');
     const btn = document.getElementById('nav-' + p);
@@ -237,7 +238,9 @@ async function showPage(name) {
   const deptDetail = document.getElementById('page-dept-detail');
   if (deptDetail) deptDetail.classList.remove('active');
   await loadPage(name);
+  document.body.classList.toggle('on-home', name === 'home');
   document.getElementById('page-' + name).classList.add('active');
+  if (name === 'home') startStory();
   const activeBtn = document.getElementById('nav-' + name);
   if (activeBtn) activeBtn.classList.add('active');
   closeNav();
