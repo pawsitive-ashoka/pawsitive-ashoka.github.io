@@ -197,7 +197,11 @@ Gallery images go directly in `public/gallery/`.
 
 - Images are auto-detected by the rebuild script
 - Videos (MP4, MOV, WebM) are also supported
-- The manifest is rebuilt at deploy time
+- The manifest is rebuilt at deploy time. It also records each file's width and height, so the page can keep the right space before a photo loads
+- The page shows small copies (320, 480 or 640px wide) made by Cloudinary, and a 1600px one when a photo is opened. The widths are at the top of `js/gallery.js`
+- Videos show their first frame and download only when played
+
+A photo has to be on Cloudinary too, in the `gallery` folder under the same name. If it isn't, the page uses the full-size file from `public/gallery/`, which is much slower.
 
 ---
 

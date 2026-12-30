@@ -123,7 +123,59 @@ function rebuildTeam() {
 }
 
 // ── Gallery ──────────────────────────────────────────────────────────────────
-function rebuildGallery() {
+const CLOUDINARY = 'https://res.cloudinary.com/duij1lw6u';
+
+// [width, height] of a JPEG as it is displayed, or null if it can't be read.
+// Phones store portrait photos sideways with a rotation tag, so that tag counts.
+function jpegSize(buf) {
+  if (buf.length < 4 || buf.readUInt16BE(0) !== 0xFFD8) return null;
+  let turned = false;
+  let at = 2;
+  while (at + 9 < buf.length && buf[at] === 0xFF) {
+    const marker = buf[at + 1];
+    if (marker === 0xFF) { at++; continue; }                       // padding
+    const isFrame = marker >= 0xC0 && marker <= 0xCF && ![0xC4, 0xC8, 0xCC].includes(marker);
+    if (isFrame) {
+      const height = buf.readUInt16BE(at + 5), width = buf.readUInt16BE(at + 7);
+      return turned ? [height, width] : [width, height];
+    }
+    const next = at + 2 + buf.readUInt16BE(at + 2);
+    if (marker === 0xE1 && buf.toString('latin1', at + 4, at + 8) === 'Exif') {
+      turned = exifOrientation(buf.subarray(at + 10, next)) >= 5;  // 5 to 8 are quarter turns
+    }
+    at = next;
+  }
+  return null;
+}
+
+function exifOrientation(tiff) {
+  try {
+    const little = tiff.toString('latin1', 0, 2) === 'II';
+    const u16 = o => little ? tiff.readUInt16LE(o) : tiff.readUInt16BE(o);
+    const u32 = o => little ? tiff.readUInt32LE(o) : tiff.readUInt32BE(o);
+    const dir = u32(4);
+    for (let i = 0; i < u16(dir); i++) {
+      const entry = dir + 2 + i * 12;
+      if (u16(entry) === 0x0112) return u16(entry + 8);
+    }
+  } catch { /* damaged tag: treat the photo as upright */ }
+  return 1;
+}
+
+// Videos aren't checked out at deploy (Git LFS), and PNG, GIF and WebP aren't read here:
+// for those, measure the small JPEG that Cloudinary makes of them.
+async function remoteSize(kind, file) {
+  const name = encodeURIComponent(file.replace(/\.[^.]+$/, ''));
+  const url  = `${CLOUDINARY}/${kind}/upload/${kind === 'video' ? 'so_0,' : ''}c_limit,w_480,q_auto/gallery/${name}.jpg`;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    return res.ok ? jpegSize(Buffer.from(await res.arrayBuffer())) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function rebuildGallery() {
   const dir = 'public/gallery';
   if (!fs.existsSync(dir)) return;
   const IMAGE_EXT = /\.(jpg|jpeg|png|gif|webp)$/i;
@@ -131,13 +183,23 @@ function rebuildGallery() {
   const files = fs.readdirSync(dir).filter(f => !f.startsWith('.') && !f.endsWith('.json'));
   const images = files.filter(f => IMAGE_EXT.test(f)).sort();
   const videos = files.filter(f => VIDEO_EXT.test(f)).sort();
-  write('public/gallery/manifest.json', { images, videos });
-  console.log(`  gallery: ${images.length} images, ${videos.length} videos`);
+
+  // sizes: lets the page keep the right space for each photo before it loads.
+  // A file that can't be measured is left out; the page copes without it.
+  const sizes = {};
+  await Promise.all([...images, ...videos].map(async f => {
+    const isVideo = VIDEO_EXT.test(f);
+    const size = (!isVideo && jpegSize(fs.readFileSync(path.join(dir, f)))) || await remoteSize(isVideo ? 'video' : 'image', f);
+    if (size) sizes[f] = size;
+    else console.warn(`  gallery: no size for ${f}`);
+  }));
+
+  write('public/gallery/manifest.json', { images, videos, sizes });
+  console.log(`  gallery: ${images.length} images, ${videos.length} videos, ${Object.keys(sizes).length} sizes`);
 }
 
 console.log('Rebuilding manifests…');
 rebuildDogs();
 rebuildMemorial();
 rebuildTeam();
-rebuildGallery();
-console.log('Done.');
+rebuildGallery().then(() => console.log('Done.'));
