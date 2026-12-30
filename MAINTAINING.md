@@ -17,6 +17,22 @@ npm run dev
 
 ---
 
+## Look and Feel
+
+The whole site shares one look: flat colour bands, very large condensed headings, cut-out dogs and thick black rules.
+
+| To change | Edit |
+|-----------|------|
+| Colours, headings, menu, footer, buttons, cards, pop-ups | `styles/main.css` (colours are named at the top) |
+| Menu and footer links | `index.html` (one menu and one footer for every page) |
+| Text of a page | `pages/<page>.html` |
+| A department's colour and dog | `pages/departments.html` and `DEPT_LOOK` in `js/app.js` (keep them the same) |
+| Dogs in the line-up on Meet the Dogs | `pages/dogs.html` (names must match the dog's `name` exactly) |
+
+There is no dark mode: some pages (In Memoriam, Gallery) are always dark.
+
+---
+
 ## Homepage
 
 The homepage is a story that plays as you scroll: morning at the top, night at the bottom.
@@ -25,7 +41,7 @@ The homepage is a story that plays as you scroll: morning at the top, night at t
 |-----------|------|
 | Text, numbers and which dogs appear | `pages/home.html` |
 | Photos | `public/home/` (dogs are cut-outs with a transparent background) |
-| Colours and layout | `styles/story.css` |
+| Layout | `styles/story.css` |
 | How things move | `js/story.js` |
 
 - **The names and the count update by themselves** from `public/dogs/content/`. Locally, run `node .github/scripts/rebuild-manifests.js` after adding a dog.
@@ -226,7 +242,7 @@ Published sheets can take a few minutes to refresh. To remove the section, set `
 
 ## Privacy Policy and Terms
 
-The pages are `pages/privacy.html` and `pages/terms.html`, linked from every footer and reachable at `/#privacy` and `/#terms`. They share the homepage's look, which is under "legal" in `styles/story.css`.
+The pages are `pages/privacy.html` and `pages/terms.html`, linked from the footer and reachable at `/#privacy` and `/#terms`. Their styles are under "legal" in `styles/story.css`.
 
 Update the privacy policy, and the date at the top, whenever the site starts collecting something new or loads from a new service (for example analytics or Razorpay). Update the terms if the way donations are collected or refunded changes.
 
@@ -302,7 +318,7 @@ Delete their `.md` file and run `node .github/scripts/rebuild-manifests.js`.
 ### Popup card not appearing
 
 - Check that the member's `.md` file has valid frontmatter
-- Ensure `spirit_dog` field is present if you want the popup to open on click
+- The popup only opens for people with a bio or a `spirit_dog` in their `.md` file
 
 ---
 
@@ -312,7 +328,8 @@ Delete their `.md` file and run `node .github/scripts/rebuild-manifests.js`.
 |------|---------|
 | `pages/team.html` | Team page HTML structure |
 | `js/team.js` | All team rendering logic |
-| `styles/main.css` | All styles (search for `.cinema-`, `.core-`, `.team-`) |
+| `styles/main.css` | Styles for the whole site, page by page |
+| `styles/story.css` | Styles for the homepage story and the privacy and terms pages |
 | `public/team/years.json` | Year registry |
 | `js/fundraiser.js` | Fundraiser progress and leaderboard |
 | `public/fundraiser/config.json` | Link to the fundraiser sheet |

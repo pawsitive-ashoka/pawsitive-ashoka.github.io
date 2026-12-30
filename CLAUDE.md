@@ -37,12 +37,16 @@ Push to `main` → `.github/workflows/deploy.yml`:
 - Gallery: images in `public/gallery/`, manifest at `public/gallery/manifest.json` (generated at deploy)
 - The JS files (`dogs.js`, `team.js`, etc.) fetch these files at runtime via `fetch()`
 
-**Homepage:** `pages/home.html` is a scroll-driven story, styled by `styles/story.css` (scoped to `.story` and `body.on-home`) and driven by `js/story.js`. `showPage()` starts and stops it. The privacy policy and terms pages share its look (`STORY_PAGES` in `app.js`) but not its scrolling. Dog names come from `names` in `public/dogs/manifest.json`; `showDog(name)` in `dogs.js` opens a profile from any page.
+**Homepage:** `pages/home.html` is a scroll-driven story, styled by `styles/story.css` (scoped to `.story`) and driven by `js/story.js`. `showPage()` starts and stops it. Dog names come from `names` in `public/dogs/manifest.json`; `showDog(name)` in `dogs.js` opens a profile from any page.
+
+**Design:** `styles/main.css` holds the tokens, menu, footer, shared pieces (`.top` page header, `.rows`, `.cards`, `.btn`) and one block per page; `styles/story.css` adds the homepage story and the legal pages. One palette, no dark mode. The menu and footer live once in `index.html`. Keep all movement inside the `prefers-reduced-motion:no-preference` block.
 
 **Shared utilities in `js/app.js`** (loaded on every page):
 - `parseFrontmatter(raw)` — YAML frontmatter parser used by `dogs.js`, `team.js`, `memoriam.js`
 - `esc(s)` — HTML attribute escaper
-- `setCardSpan(card)` / `CARD_GRID_ROW_UNIT` — masonry grid row-span calculator
+- `openProfile(items, at, describe)` — full-size profile dialog with Previous/Next, used for dogs, memorials and team
+- `initials(name)` — placeholder for a missing photo
+- `DEPT_LOOK` — each department's colour and dog
 
 **Image hosting:** Cloudinary (primary). Local fallbacks in `public/*/images/` downloaded by `sync-images.js` at deploy time.
 
